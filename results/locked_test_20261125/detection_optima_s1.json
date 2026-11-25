@@ -1,0 +1,96 @@
+{
+ "note": "locked test split; frozen configuration of protocol 4-4; confidence thresholds fixed from validation; evaluated once",
+ "split": "test",
+ "dataset": "optima",
+ "seed": 1,
+ "fusion_iou": 0.55,
+ "bootstrap": {
+  "group_unit": "group_id",
+  "groups": 9,
+  "group_sizes": [
+   45,
+   13,
+   13,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "images": 82,
+  "draws": 2000,
+  "seed": 0,
+  "note": "group은 촬영 묶음 단위, image는 영상 단위 재표집. 묶음 수가 적으면 group 구간은 불안정하고 image 구간은 영상 간 의존을 무시해 좁게 나온다."
+ },
+ "single": {
+  "augx": {
+   "map50": 0.296,
+   "map50_ci95": {
+    "group": [
+     0.262,
+     0.48
+    ],
+    "image": [
+     0.237,
+     0.378
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.296
+   },
+   "operating_conf_fixed_from_val": 0.149,
+   "precision": 0.396,
+   "recall": 0.29,
+   "f1": 0.335
+  }
+ },
+ "ensemble": {
+  "all_five": {
+   "models": [
+    "baseline",
+    "aug",
+    "x",
+    "i1600",
+    "augx"
+   ],
+   "map50": 0.299,
+   "map50_ci95": {
+    "group": [
+     0.253,
+     0.569
+    ],
+    "image": [
+     0.237,
+     0.379
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.299
+   },
+   "operating_conf_fixed_from_val": 0.105,
+   "precision": 0.378,
+   "recall": 0.372,
+   "f1": 0.375,
+   "minus_single_paired": {
+    "augx": {
+     "difference": 0.003,
+     "ci95": {
+      "group": [
+       -0.029,
+       0.105
+      ],
+      "image": [
+       -0.037,
+       0.044
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.666,
+      "image": 0.543
+     }
+    }
+   }
+  }
+ }
+}

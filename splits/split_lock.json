@@ -1,0 +1,444 @@
+{
+  "locked": "2026-11-23",
+  "seed": "P3-split-lock-20261123",
+  "protocol": "docs/평가프로토콜.md 4절",
+  "generator": {
+    "file": "tools/build_splits.py",
+    "sha256": "f0e67834fe10cdaa7821bea378028a9e3ec10270e4ca30fd4ebcfb858145aaf9"
+  },
+  "state": "모델 학습 전에 고정. 이 시점까지 어떤 모델도 학습하지 않았고 시험 분할의 예측 성능을 본 적이 없다.",
+  "target_fractions": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "active_learning": {
+    "applies_to": [
+      "plantvillage_apple_rgb (분류, split 열)",
+      "erwiam_fireblight_detection (탐지, 보조 분할 split_within_visit 열)"
+    ],
+    "pool": "각 자료의 학습 분할. 검증·시험 분할은 후보에서 제외. ERWIAM은 주 분할 학습이 346장(초기 69장)이어서 보조 분할 학습분을 후보로 쓰며, 결과는 같은 방문 안의 평가로 보고한다.",
+    "initial_labelled_fraction": 0.2,
+    "round_budget_fraction": 0.15,
+    "rounds": 2,
+    "unit": "PlantVillage는 잎 묶음 단위로 뽑고 예산은 영상 수로 센다. ERWIAM은 학습 방문 영상 58장에 촬영 시각이 없어 묶음을 만들 수 없으므로 영상 단위로 뽑는다. 초기 집합은 SHA-256(시드|실험 시드|묶음 또는 영상 ID) 순으로 정한다.",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "control": "같은 초기 집합·예산·학습 횟수의 무작위 선정"
+  },
+  "not_split": {
+    "gala_fixed_iot_rgb": "정답이 없어 플랫폼 재생 입력으로만 쓴다.",
+    "basf_scab_trials": "계절 단위 보조 분석 자료. 모델 학습·시험 분할을 두지 않는다.",
+    "fireblight_temporal_r6amn3": "주석 배치와 식물 단위 묶음 감사가 끝나지 않았다. 감사 후 식물 단위로 분할한다.",
+    "disease_3_to_7_day_forecasting": "not_evaluable. 영상·센서·개체별 발병일이 연결된 자료가 없다."
+  },
+  "review_20261123": {
+    "cross_split_near_duplicates": "dHash 해밍 거리 6 이하(PlantVillage는 4 이하)로 분할을 넘는 쌍: OPTIMA 504장 0쌍, ERWIAM 1,698장 주·보조 분할 0쌍, PlantVillage 2,550장 0쌍.",
+    "changes": [
+      "ERWIAM 보조 분할 경계를 60초 초과 촬영 공백으로 옮김(이전 경계 간격 19초, 6초).",
+      "탐지 액티브러닝 후보를 ERWIAM 보조 분할 학습분으로 옮기고 선정 단위를 영상으로 명시.",
+      "ERWIAM 영상은 원본 zip에서 읽도록 명시.",
+      "장수 융합 비교의 주 평가를 과원 제외 5겹 교차검증으로 지정하고 센서값 사용 규칙을 고정."
+    ],
+    "state": "재고정 시점에도 학습한 모델은 없다."
+  },
+  "datasets": [
+    {
+      "dataset": "optima_apple_scab_rgb",
+      "task": "병반 탐지(경계상자, 1클래스)",
+      "source_inventory": {
+        "file": "RAW_DATA_ROOT\\optima\\rgb_pair_inventory.csv",
+        "sha256": "1a384644385fbadadc365052616e7c9a1becf28fbdc14319713cf06af06eb7a2"
+      },
+      "group_unit": "촬영 묶음: 파일명 촬영 시각의 간격이 10초를 넘으면 새 묶음",
+      "rule": "촬영일(2021-05-27, 2021-06-10)마다 묶음을 시간순으로 정렬하고 누적 영상 비율의 중간점이 0.70 미만이면 학습, 0.85 미만이면 검증, 나머지는 시험. 제공 분할은 쓰지 않는다.",
+      "groups": 64,
+      "images": {
+        "test": 82,
+        "train": 345,
+        "val": 77
+      },
+      "boxes": {
+        "test": 145,
+        "train": 818,
+        "val": 175
+      },
+      "groups_crossing_splits": 0,
+      "min_seconds_between_adjacent_splits": 10.763061,
+      "limits": [
+        "촬영 간격 분포는 연속적이어서 10초 기준은 자연 공백이 아니다. 분할 경계 네 곳의 간격은 11.3, 114.8, 53.1, 10.8초다.",
+        "두 촬영일·한 과원의 자료다. 시험셋은 같은 촬영 회차의 뒤쪽 구간이며 다른 과원이나 다른 해에 대한 일반화를 뜻하지 않는다.",
+        "빈 라벨 영상이 없어 정상 영상에서의 오탐은 이 자료로 평가하지 않는다."
+      ],
+      "output": {
+        "file": "splits/optima_apple_scab_rgb.csv",
+        "rows": 504,
+        "sha256": "e86f3800cb0b07a14e2c254447b04a5701ee563b724277fbb03d3dd15605cc55"
+      }
+    },
+    {
+      "dataset": "erwiam_fireblight_detection",
+      "task": "화상병 증상 탐지(경계상자, 4클래스: FLOWER, SHOOT_, MAYBE_, LEAF__)",
+      "source_inventory": {
+        "file": "RAW_DATA_ROOT\\erwiam\\image_label_inventory.json",
+        "sha256": "dfd2a95ab9ce824660c888075af4e435af6c6a509b1d2784e3d7f512b3edc074"
+      },
+      "image_source": "원본 'ERWIAM dataset.zip'에서 읽는다(1,698장 모두 목록의 SHA-256과 일치). raw/ 부분 전개본에는 0바이트 영상이 2장 있어 쓰지 않는다.",
+      "group_unit": "EXIF 촬영일 기준 방문(증상 5회, 배경 2회). 2021-05-26/27 KGH는 한 방문, 2023년 배경 72장은 2023-04-28 한 방문.",
+      "primary": {
+        "column": "split",
+        "rule": "방문 단위 시간순 분할. 학습: 2021년 세 방문(KGH 2회, QLB 1회). 검증: 2022-05-04 QLB + 배경 2022-09-12. 시험: 2022-06-22 KGH + 배경 2023-04-28. 배경 영상은 학습에 넣지 않고 오탐 평가에만 쓴다.",
+        "images": {
+          "test": 1291,
+          "train": 346,
+          "val": 61
+        },
+        "boxes_by_class": {
+          "test": {
+            "FLOWER": 4787,
+            "SHOOT_": 447,
+            "MAYBE_": 4754,
+            "LEAF__": 2450
+          },
+          "train": {
+            "FLOWER": 502,
+            "SHOOT_": 531,
+            "MAYBE_": 756,
+            "LEAF__": 690
+          },
+          "val": {
+            "FLOWER": 0,
+            "SHOOT_": 242,
+            "MAYBE_": 249,
+            "LEAF__": 352
+          }
+        },
+        "visits_crossing_splits": 0
+      },
+      "secondary_within_visit": {
+        "column": "split_within_visit",
+        "rule": "보조 분할. 2022-06-22 KGH 방문 1,219장을 EXIF 시각순으로 놓고, 60초를 넘는 촬영 공백 가운데 누적 영상 비율이 0.70과 0.85에 가장 가까운 두 곳에서 나눈다. 나머지 증상 방문 네 번은 학습에 넣는다. 배경은 주 분할과 같다.",
+        "boundaries": [
+          {
+            "before": "11:52:08",
+            "after": "12:00:43",
+            "gap_seconds": 515.0,
+            "cumulative_fraction": 0.791
+          },
+          {
+            "before": "12:15:46",
+            "after": "12:16:59",
+            "gap_seconds": 73.0,
+            "cumulative_fraction": 0.892
+          }
+        ],
+        "images": {
+          "test": 204,
+          "train": 1356,
+          "val": 138
+        },
+        "boxes_by_class": {
+          "test": {
+            "FLOWER": 373,
+            "SHOOT_": 62,
+            "MAYBE_": 345,
+            "LEAF__": 396
+          },
+          "train": {
+            "FLOWER": 4236,
+            "SHOOT_": 1123,
+            "MAYBE_": 4927,
+            "LEAF__": 2856
+          },
+          "val": {
+            "FLOWER": 680,
+            "SHOOT_": 35,
+            "MAYBE_": 487,
+            "LEAF__": 240
+          }
+        },
+        "minute_groups_crossing_splits": 0,
+        "note": "같은 방문 안의 분할이므로 새 방문에 대한 일반화 결과로 보고하지 않는다. 주 분할 결과와 별도 표로 둔다."
+      },
+      "label_rules": [
+        "MAYBE_는 별도 클래스로 유지한다.",
+        "20220504_CanonEOS90D_QLB_0050 14행의 영상 밖 상자는 파생 라벨에서만 영상 경계로 자른다.",
+        "빈 라벨은 화상병 증상 부재 표시이며 무병 확진이 아니다."
+      ],
+      "limits": [
+        "배경 87장은 모두 Dresden-Pillnitz에서 촬영되어 장소와 클래스가 겹친다. 배경 오탐률은 장소 차이와 분리되지 않는다.",
+        "검증·시험의 배경 촬영일은 증상 시험 방문보다 늦다. 배경은 음성 평가 전용이어서 시간 순서 조건을 적용하지 않았다.",
+        "주 분할의 학습 영상은 346장으로 시험(1,219장)보다 적다. 시간 역방향 분할(2022년 학습, 2021년 시험)과 과원 제외 분할(QLB 시험, FLOWER 상자 없음)은 검토 후 쓰지 않기로 했다.",
+        "주 분할의 검증 방문(2022-05-04 QLB)에는 FLOWER 상자가 없다. FLOWER의 신뢰도 임계값은 검증셋에서 정할 수 없으므로 전 클래스 공통 임계값을 쓴다."
+      ],
+      "output": {
+        "file": "splits/erwiam_fireblight_detection.csv",
+        "rows": 1698,
+        "sha256": "c27dbf98c2726a492c91bbb8cf3cfc559290dc7c96696c73a153b1e8814b69c6"
+      }
+    },
+    {
+      "dataset": "plantvillage_apple_rgb",
+      "task": "사과 잎 병해 분류(3클래스: 검은별무늬병, 붉은별무늬병, 정상)",
+      "source_inventory": {
+        "file": "RAW_DATA_ROOT\\plantvillage_apple\\manifest.csv",
+        "sha256": "9cef47960ad82d716beacc3a8a938c0e8660d17b98b6a9efa60402451d4e20b6"
+      },
+      "group_unit": "공식 leaf-map의 잎 ID. 같은 SHA-256 영상이 서로 다른 잎 ID에 있으면 한 묶음으로 합친다.",
+      "rule": "클래스별로 잎 묶음을 SHA-256(시드|묶음 ID) 순으로 정렬해 누적 영상 비율 0.70/0.85 지점에서 학습/검증/시험으로 나눈다. 검은썩음병 621장은 잎 ID가 없어 제외한다.",
+      "groups": 434,
+      "groups_merged_by_duplicate_hash": 0,
+      "groups_with_mixed_class": 0,
+      "images_by_split_and_class": {
+        "excluded_unresolved_leaf": {
+          "Apple___Black_rot": 621
+        },
+        "test": {
+          "Apple___Apple_scab": 96,
+          "Apple___Cedar_apple_rust": 40,
+          "Apple___healthy": 246
+        },
+        "train": {
+          "Apple___Apple_scab": 438,
+          "Apple___Cedar_apple_rust": 191,
+          "Apple___healthy": 1153
+        },
+        "val": {
+          "Apple___Apple_scab": 96,
+          "Apple___Cedar_apple_rust": 44,
+          "Apple___healthy": 246
+        }
+      },
+      "groups_crossing_splits": 0,
+      "exact_hash_crossing_splits": 0,
+      "limits": [
+        "통제된 배경의 잎 사진이다. 현장 성능으로 확대하지 않는다.",
+        "검은썩음병을 뺀 3클래스 과제이며 공식 4클래스 결과와 직접 비교하지 않는다."
+      ],
+      "output": {
+        "file": "splits/plantvillage_apple_rgb.csv",
+        "rows": 3171,
+        "sha256": "e2c9f49741045a8cf28e9ecdd2fa05688a1687785d9d137a7f4cf2af883c21f2"
+      }
+    },
+    {
+      "dataset": "apple_multistage_color",
+      "task": "과실 분할·착색 3단계(미숙·중간·성숙), 과실(영역) 단위 평가",
+      "group_unit": "같은 SHA-256 영상, 그리고 64비트 dHash 해밍 거리 4 이하인 영상을 한 묶음으로 합친다.",
+      "rule": "묶음을 SHA-256(시드|묶음) 순으로 정렬해 누적 영상 비율 0.70/0.85 지점에서 나눈다. 제공 train/test는 쓰지 않는다.",
+      "images": {
+        "test": 169,
+        "train": 790,
+        "val": 169
+      },
+      "groups": 1065,
+      "groups_with_more_than_one_image": 63,
+      "near_duplicate_pairs_joined": 56,
+      "regions_by_split_and_label": {
+        "test": {
+          "mature apple": 124,
+          "semi-mature apple": 70,
+          "immature apple": 138,
+          "UNLABELLED": 1
+        },
+        "train": {
+          "mature apple": 507,
+          "semi-mature apple": 323,
+          "immature apple": 657
+        },
+        "val": {
+          "mature apple": 108,
+          "immature apple": 131,
+          "semi-mature apple": 60
+        }
+      },
+      "groups_crossing_splits": 0,
+      "exact_hash_crossing_splits": 0,
+      "label_rules": [
+        "라벨 앞뒤 공백·줄바꿈은 파생 라벨에서만 정리한다.",
+        "클래스 이름이 없는 영역 1개는 학습·평가에서 제외한다."
+      ],
+      "limits": [
+        "나무·과원·촬영일 식별자가 없다. 묶음은 영상 유사도로만 만들었으므로 같은 나무의 다른 사진이 분할을 넘을 수 있다.",
+        "착색 단계는 BBCH 생육단계가 아니다."
+      ],
+      "output": {
+        "file": "splits/apple_multistage_color.csv",
+        "rows": 1128,
+        "sha256": "9c9fc290ec7189c5220b0451d0186366d70a832559a6db9e1f80b04325a9d968"
+      }
+    },
+    {
+      "dataset": "ecopom_rgbd_growth",
+      "task": "같은 과실의 직경·직경 변화(RGB, 깊이, RGB+깊이)",
+      "source_inventory": {
+        "file": "RAW_DATA_ROOT\\additional_growth\\ecopom_growth_10687504\\extracted\\ECOPOM-OpenAcces_RGBD_apple_dataset-5c61135\\data\\ground_truth_data.csv",
+        "sha256": "865f3ebb2bf17b2c9a742feb652b94be9745f1c8c94ea413adcc88f8bb53946e"
+      },
+      "group_unit": "나무(P1, P2)와 촬영일(17일). 과실 24개는 나무에 속한다.",
+      "rule": "(1) 나무 제외 교차검증: tree_fold 열의 나무를 번갈아 시험으로 둔다(2겹). (2) 시간 전방 평가: 촬영일 순서로 앞 12일 학습, 다음 2일 검증, 마지막 3일 시험.",
+      "triplets": 102,
+      "by_tree": {
+        "P1": 51,
+        "P2": 51
+      },
+      "temporal": {
+        "test": 18,
+        "train": 72,
+        "val": 12
+      },
+      "temporal_dates": {
+        "2022_06_17": "train",
+        "2022_06_20": "train",
+        "2022_06_23": "train",
+        "2022_06_30": "train",
+        "2022_07_07": "train",
+        "2022_07_15": "train",
+        "2022_07_20": "train",
+        "2022_08_01": "train",
+        "2022_08_11": "train",
+        "2022_08_24": "train",
+        "2022_08_30": "train",
+        "2022_09_07": "train",
+        "2022_09_16": "val",
+        "2022_09_21": "val",
+        "2022_09_28": "test",
+        "2022_10_03": "test",
+        "2022_10_12": "test"
+      },
+      "fruit_per_plant_in_reference": {
+        "1": 12,
+        "2": 12
+      },
+      "limits": [
+        "독립 단위는 나무 2그루·과실 24개다. 영상 102조를 독립 표본으로 세지 않는다.",
+        "시간 전방 평가는 같은 과실의 뒤 시점 예측이며 새 나무 일반화가 아니다.",
+        "고정 v1.1.0 직경표(감소 전이 46개, 결측 2개)를 정답으로 쓴다."
+      ],
+      "output": {
+        "file": "splits/ecopom_rgbd_growth.csv",
+        "rows": 102,
+        "sha256": "b749970cedadc7ca14c2825215d55485ddb41792e39e2698de3e37f01bb6e6ce"
+      }
+    },
+    {
+      "dataset": "apple_thermal_lidar_growth_subset",
+      "task": "과실 직경·온도와 기상의 연결 검증",
+      "source_inventory": {
+        "file": "RAW_DATA_ROOT\\additional_growth\\thermal_growth_10792723\\readiness_audit.json",
+        "sha256": "6eb0369ac325a694dd7469cc9b8385e372327dce61fdfbac1398d956e83be067"
+      },
+      "group_unit": "나무(7그루, 블록 A 3·B 3·C 1). 과실 84개와 4개 날짜의 336관측은 나무에 속한다.",
+      "rule": "나무 제외 교차검증 7겹(tree_fold). 블록 C는 나무가 1그루라 블록 제외 평가는 A/B 두 블록에서만 보조로 수행한다.",
+      "trees": 7,
+      "blocks": {
+        "A": 3,
+        "B": 3,
+        "C": 1
+      },
+      "limits": [
+        "관측일이 4일뿐이어서 시간 분할은 두지 않는다.",
+        "나무 7그루의 교차검증 구간은 넓게 나온다."
+      ],
+      "output": {
+        "file": "splits/apple_thermal_lidar_growth_subset.csv",
+        "rows": 7,
+        "sha256": "263c224547441856bed1d296bcd99b569d07952fffa7dbdff9af9e1eeeb9be58"
+      }
+    },
+    {
+      "dataset": "apple_flower_micrometeorology",
+      "task": "센서 시계열 처리·꽃 온도 예측(LSTM과 단순 기준 모델)",
+      "group_unit": "관측일. 2018년과 2019년 관측 기간은 서로 다른 계절로 취급한다.",
+      "rule": "2018년 관측은 학습, 2019년은 열전대 관측일의 중앙일(2019-05-31)을 경계로 앞쪽은 검증, 그날부터는 시험. 세 표에 같은 경계를 쓴다. 시퀀스는 분할과 계절 경계를 넘지 않게 만든다.",
+      "thermocouple_2019_days": 16,
+      "rows_by_table_and_split": {
+        "Weather_Station_Data.csv": {
+          "test": 1489,
+          "train": 2208,
+          "val": 719
+        },
+        "Thermocouple_Data.csv": {
+          "test": 2220,
+          "train": 2316,
+          "val": 2164
+        },
+        "Thermal_Imagery_Data.csv": {
+          "test": 236,
+          "train": 0,
+          "val": 487
+        }
+      },
+      "limits": [
+        "열영상 온도 723행은 2019년 173개 꽃의 반복 측정이며 2018년 학습 구간에는 없다. 예측 목표는 열전대 온도로 둔다.",
+        "한 과원의 두 계절이다."
+      ],
+      "output": {
+        "file": "splits/apple_flower_micrometeorology.csv",
+        "rows": 223,
+        "sha256": "15aa9dc6664982c3473550a0ab9cd1ad8679ba1f796ee8888172683384dcdecd"
+      }
+    },
+    {
+      "dataset": "aihub_jangsu_apple",
+      "task": "영상·센서가 연결된 당도 등급 분류(영상 단독, 센서 단독, 융합)",
+      "source_inventory": {
+        "file": "PROJECT_ROOT\\data\\splits\\manifest.csv",
+        "sha256": "73e124d0a41022078e18b341e5b75493812a56219332c8e55bac95b47cdf0acf"
+      },
+      "group_unit": "과원 위치 코드(15곳). 센서값이 과원·날짜 단위이므로 과원을 통째로 나눈다.",
+      "rule": "과원을 SHA-256(시드|과원 코드) 순으로 정렬해 5겹(farm_fold)에 차례로 넣는다. 주 평가는 과원 제외 5겹 교차검증이다: k겹이 시험일 때 (k+1) mod 5 겹이 검증, 나머지 세 겹이 학습. 모델·임계값은 각 회차의 검증 겹에서만 정하고 다섯 시험 겹의 예측을 합쳐 과원 단위로 재표집한다. split 열(0~2겹 학습, 3겹 검증, 4겹 시험)은 개발·점검용 단일 분할이다. 영상행은 pos 열로 연결한다.",
+      "primary_evaluation": "farm_excluded_5fold_cv",
+      "sensor_vectors_by_fold": {
+        "0": 27,
+        "1": 33,
+        "2": 37,
+        "3": 32,
+        "4": 24
+      },
+      "sensor_rule": "센서값은 영상행에 기록된 값을 그대로 쓰며 수정·통합하지 않는다. F15의 2021-09-12에는 두 벡터가 있다(HR 영상행 7,123개와 174개). 174개 쪽 값은 같은 날 F15 HJ 영상행의 값과 같다.",
+      "farms": {
+        "test": 3,
+        "train": 9,
+        "val": 3
+      },
+      "image_rows": {
+        "train": 259479,
+        "val": 85180,
+        "test": 82292
+      },
+      "cultivars_by_split": {
+        "test": [
+          "HJ",
+          "HR"
+        ],
+        "train": [
+          "AR",
+          "HJ",
+          "HR",
+          "SG"
+        ],
+        "val": [
+          "AR",
+          "HJ",
+          "HR",
+          "SG"
+        ]
+      },
+      "cultivars_missing_from_train": [],
+      "limits": [
+        "과원·날짜 조합은 153개, 고유 센서벡터도 153개다(F15의 2021-09-12에 두 벡터가 있고, F02와 F12는 2021-10-24에 같은 벡터를 가진다. 두 과원은 같은 겹이다). 영상행 426,951개를 독립 센서 관측으로 세지 않는다.",
+        "단일 분할의 시험은 과원 3곳·과원·날짜 24개뿐이어서 융합 비교의 주 평가로 쓰지 않는다.",
+        "P1의 나무 제외 분할과 다른 분할이다. P1 결과와 수치를 직접 비교하지 않는다."
+      ],
+      "output": {
+        "file": "splits/aihub_jangsu_apple_farms.csv",
+        "rows": 15,
+        "sha256": "d941607a0373dace3f9062e4a3bef79b1a0521d44d8307daeee5b2721e7f4657"
+      }
+    }
+  ]
+}

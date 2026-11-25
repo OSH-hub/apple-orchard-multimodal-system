@@ -1,0 +1,9 @@
+{
+  "responses": 848,
+  "same_length": true,
+  "different": 0,
+  "max_numeric_difference": 0.0,
+  "first_different": [],
+  "s9_batches_identical": true,
+  "pass": true
+}

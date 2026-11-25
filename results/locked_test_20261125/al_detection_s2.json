@@ -1,0 +1,202 @@
+{
+ "note": "locked test split (erwiam within-visit test); last-epoch weights of the AL runs; no new training; evaluated once",
+ "seed": 2,
+ "test_images": 204,
+ "test_groups": 21,
+ "bootstrap_draws": 2000,
+ "models": {
+  "r0": {
+   "map50": 0.4158846488061698,
+   "map50_95": 0.22848860037264593,
+   "map50_by_class": {
+    "FLOWER": 0.6736253760592601,
+    "SHOOT_": 0.22885155625354622,
+    "MAYBE_": 0.25051200331411594,
+    "LEAF__": 0.510549659597757
+   },
+   "map50_own_formula": 0.4035,
+   "map50_own_formula_ci95_group": [
+    0.352,
+    0.478
+   ],
+   "conf_fixed_from_val": 0.4517,
+   "val_at_that_conf": {
+    "precision": 0.6559,
+    "recall": 0.5062,
+    "f1": 0.5714
+   },
+   "test_at_that_conf": {
+    "precision": 0.5536,
+    "recall": 0.4345,
+    "f1": 0.4869
+   }
+  },
+  "uncertainty_r1": {
+   "map50": 0.4948624679467809,
+   "map50_95": 0.28719434457812587,
+   "map50_by_class": {
+    "FLOWER": 0.7066349675768044,
+    "SHOOT_": 0.3874444619730948,
+    "MAYBE_": 0.31066379351182305,
+    "LEAF__": 0.5747066487254013
+   },
+   "map50_own_formula": 0.4685,
+   "map50_own_formula_ci95_group": [
+    0.41,
+    0.541
+   ],
+   "conf_fixed_from_val": 0.3508,
+   "val_at_that_conf": {
+    "precision": 0.5873,
+    "recall": 0.5763,
+    "f1": 0.5817
+   },
+   "test_at_that_conf": {
+    "precision": 0.5196,
+    "recall": 0.5196,
+    "f1": 0.5196
+   }
+  },
+  "uncertainty_r2": {
+   "map50": 0.5155454149309582,
+   "map50_95": 0.2913008809936684,
+   "map50_by_class": {
+    "FLOWER": 0.7360500183803661,
+    "SHOOT_": 0.44341420628523115,
+    "MAYBE_": 0.3044168724143515,
+    "LEAF__": 0.5783005626438842
+   },
+   "map50_own_formula": 0.4984,
+   "map50_own_formula_ci95_group": [
+    0.452,
+    0.547
+   ],
+   "conf_fixed_from_val": 0.4604,
+   "val_at_that_conf": {
+    "precision": 0.6364,
+    "recall": 0.5437,
+    "f1": 0.5864
+   },
+   "test_at_that_conf": {
+    "precision": 0.5882,
+    "recall": 0.5017,
+    "f1": 0.5415
+   }
+  },
+  "random_r1": {
+   "map50": 0.4921789374887618,
+   "map50_95": 0.2824315802272648,
+   "map50_by_class": {
+    "FLOWER": 0.7389576160881524,
+    "SHOOT_": 0.3797652484728845,
+    "MAYBE_": 0.29501450854021777,
+    "LEAF__": 0.5549783768537924
+   },
+   "map50_own_formula": 0.4697,
+   "map50_own_formula_ci95_group": [
+    0.423,
+    0.535
+   ],
+   "conf_fixed_from_val": 0.4571,
+   "val_at_that_conf": {
+    "precision": 0.6058,
+    "recall": 0.5222,
+    "f1": 0.5609
+   },
+   "test_at_that_conf": {
+    "precision": 0.5779,
+    "recall": 0.5111,
+    "f1": 0.5424
+   }
+  },
+  "random_r2": {
+   "map50": 0.5170346459494282,
+   "map50_95": 0.3042774117140862,
+   "map50_by_class": {
+    "FLOWER": 0.7741050981664787,
+    "SHOOT_": 0.37882722085435516,
+    "MAYBE_": 0.2999510128147493,
+    "LEAF__": 0.6152552519621293
+   },
+   "map50_own_formula": 0.4932,
+   "map50_own_formula_ci95_group": [
+    0.447,
+    0.55
+   ],
+   "conf_fixed_from_val": 0.3934,
+   "val_at_that_conf": {
+    "precision": 0.5811,
+    "recall": 0.5791,
+    "f1": 0.5801
+   },
+   "test_at_that_conf": {
+    "precision": 0.5835,
+    "recall": 0.5587,
+    "f1": 0.5708
+   }
+  },
+  "random_r2_repeat": {
+   "map50": 0.515725330902801,
+   "map50_95": 0.31227482684865915,
+   "map50_by_class": {
+    "FLOWER": 0.7360941977612178,
+    "SHOOT_": 0.407936889191883,
+    "MAYBE_": 0.3114161651495827,
+    "LEAF__": 0.6074540715085206
+   },
+   "map50_own_formula": 0.5015,
+   "map50_own_formula_ci95_group": [
+    0.45,
+    0.562
+   ],
+   "conf_fixed_from_val": 0.4992,
+   "val_at_that_conf": {
+    "precision": 0.6595,
+    "recall": 0.5291,
+    "f1": 0.5871
+   },
+   "test_at_that_conf": {
+    "precision": 0.6117,
+    "recall": 0.4983,
+    "f1": 0.5492
+   }
+  }
+ },
+ "paired_difference_own_formula": {
+  "uncertainty_r1_minus_random_r1": {
+   "difference": -0.0012,
+   "ci95_group": [
+    -0.031,
+    0.026
+   ]
+  },
+  "uncertainty_r2_minus_random_r2": {
+   "difference": 0.0052,
+   "ci95_group": [
+    -0.022,
+    0.026
+   ]
+  },
+  "random_r2_minus_random_r2_repeat": {
+   "difference": -0.0083,
+   "ci95_group": [
+    -0.04,
+    0.026
+   ]
+  },
+  "uncertainty_r2_minus_r0": {
+   "difference": 0.0949,
+   "ci95_group": [
+    0.041,
+    0.133
+   ]
+  },
+  "random_r2_minus_r0": {
+   "difference": 0.0897,
+   "ci95_group": [
+    0.052,
+    0.125
+   ]
+  }
+ }
+}

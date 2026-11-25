@@ -1,0 +1,208 @@
+{
+ "note": "validation split only; no new training",
+ "dataset": "erwiam_within",
+ "seed": 2,
+ "fusion_iou": 0.55,
+ "bootstrap": {
+  "group_unit": "minute_group",
+  "groups": 17,
+  "group_sizes": [
+   15,
+   13,
+   12,
+   11,
+   10,
+   9,
+   8,
+   8,
+   8,
+   7,
+   7,
+   7,
+   7,
+   6,
+   4,
+   3,
+   3
+  ],
+  "images": 138,
+  "draws": 2000,
+  "seed": 0,
+  "note": "group은 촬영 묶음 단위, image는 영상 단위 재표집. 묶음 수가 적으면 group 구간은 불안정하고 image 구간은 영상 간 의존을 무시해 좁게 나온다."
+ },
+ "single": {
+  "baseline": {
+   "map50": 0.493,
+   "map50_ci95": {
+    "group": [
+     0.454,
+     0.546
+    ],
+    "image": [
+     0.445,
+     0.555
+    ]
+   },
+   "by_class": {
+    "FLOWER": 0.813,
+    "SHOOT_": 0.287,
+    "MAYBE_": 0.382,
+    "LEAF__": 0.489
+   },
+   "operating_conf_max_f1": 0.469,
+   "precision": 0.67,
+   "recall": 0.582,
+   "f1": 0.623
+  },
+  "aug": {
+   "map50": 0.47,
+   "map50_ci95": {
+    "group": [
+     0.431,
+     0.551
+    ],
+    "image": [
+     0.433,
+     0.524
+    ]
+   },
+   "by_class": {
+    "FLOWER": 0.831,
+    "SHOOT_": 0.185,
+    "MAYBE_": 0.38,
+    "LEAF__": 0.485
+   },
+   "operating_conf_max_f1": 0.331,
+   "precision": 0.633,
+   "recall": 0.607,
+   "f1": 0.619
+  },
+  "x": {
+   "map50": 0.487,
+   "map50_ci95": {
+    "group": [
+     0.436,
+     0.551
+    ],
+    "image": [
+     0.441,
+     0.55
+    ]
+   },
+   "by_class": {
+    "FLOWER": 0.815,
+    "SHOOT_": 0.29,
+    "MAYBE_": 0.372,
+    "LEAF__": 0.471
+   },
+   "operating_conf_max_f1": 0.352,
+   "precision": 0.614,
+   "recall": 0.597,
+   "f1": 0.605
+  }
+ },
+ "ensemble": {
+  "all_three": {
+   "models": [
+    "baseline",
+    "aug",
+    "x"
+   ],
+   "map50": 0.544,
+   "map50_ci95": {
+    "group": [
+     0.489,
+     0.612
+    ],
+    "image": [
+     0.494,
+     0.609
+    ]
+   },
+   "by_class": {
+    "FLOWER": 0.86,
+    "SHOOT_": 0.353,
+    "MAYBE_": 0.416,
+    "LEAF__": 0.545
+   },
+   "operating_conf_max_f1": 0.173,
+   "precision": 0.607,
+   "recall": 0.677,
+   "f1": 0.64,
+   "minus_single_paired": {
+    "baseline": {
+     "difference": 0.051,
+     "ci95": {
+      "group": [
+       0.013,
+       0.093
+      ],
+      "image": [
+       0.023,
+       0.083
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.996,
+      "image": 1.0
+     }
+    },
+    "aug": {
+     "difference": 0.074,
+     "ci95": {
+      "group": [
+       0.04,
+       0.1
+      ],
+      "image": [
+       0.047,
+       0.103
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.999,
+      "image": 1.0
+     }
+    },
+    "x": {
+     "difference": 0.057,
+     "ci95": {
+      "group": [
+       0.037,
+       0.082
+      ],
+      "image": [
+       0.033,
+       0.083
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 1.0,
+      "image": 1.0
+     }
+    }
+   }
+  }
+ },
+ "two_class_model": {
+  "map50": 0.718,
+  "map50_ci95": {
+   "group": [
+    0.674,
+    0.758
+   ],
+   "image": [
+    0.688,
+    0.747
+   ]
+  },
+  "by_class": {
+   "FLOWER": 0.807,
+   "SYMPTOM": 0.63
+  },
+  "operating_conf_max_f1": 0.363,
+  "precision": 0.678,
+  "recall": 0.68,
+  "f1": 0.679
+ }
+}

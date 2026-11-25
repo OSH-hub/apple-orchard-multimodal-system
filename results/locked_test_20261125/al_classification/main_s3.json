@@ -1,0 +1,415 @@
+{
+  "setting": "main",
+  "seed": 3,
+  "config": {
+    "epochs": 12,
+    "min_steps": 300,
+    "lr": 0.0001,
+    "wd": 0.05,
+    "batch": 32,
+    "smoothing": 0.1,
+    "size": 224,
+    "rounds": 2
+  },
+  "pool_images": 1782,
+  "pool_groups": 303,
+  "val_images": 386,
+  "test_images": 382,
+  "init_fraction": 0.2,
+  "round_fraction": 0.15,
+  "arms": {
+    "uncertainty": [
+      {
+        "round": 0,
+        "labelled_images": 367,
+        "labelled_groups": 64,
+        "class_counts": {
+          "Apple___Apple_scab": 89,
+          "Apple___Cedar_apple_rust": 40,
+          "Apple___healthy": 238
+        },
+        "macro_f1": 0.905157952586889,
+        "accuracy": 0.9507772020725389,
+        "f1_by_class": {
+          "Apple___Apple_scab": 0.9207920792079208,
+          "Apple___Cedar_apple_rust": 0.8108108108108109,
+          "Apple___healthy": 0.9838709677419355
+        },
+        "test": {
+          "macro_f1": 0.9321974517658883,
+          "accuracy": 0.9581151832460733,
+          "f1_by_class": {
+            "Apple___Apple_scab": 0.9261083743842364,
+            "Apple___Cedar_apple_rust": 0.8888888888888888,
+            "Apple___healthy": 0.9815950920245399
+          }
+        },
+        "train_seconds": 20.753258228302002
+      },
+      {
+        "round": 1,
+        "labelled_images": 637,
+        "labelled_groups": 122,
+        "acquired_images": 270,
+        "acquired_class_counts": {
+          "Apple___Apple_scab": 72,
+          "Apple___Cedar_apple_rust": 151,
+          "Apple___healthy": 47
+        },
+        "acquired_groups": [
+          "Apple___Cedar_apple_rust:::24.0",
+          "Apple___Cedar_apple_rust:::54.0",
+          "Apple___Cedar_apple_rust:::32.0",
+          "Apple___Cedar_apple_rust:::1.0",
+          "Apple___Cedar_apple_rust:::67.0",
+          "Apple___Cedar_apple_rust:::51.0",
+          "Apple___Cedar_apple_rust:::69.0",
+          "Apple___Cedar_apple_rust:::62.0",
+          "Apple___Cedar_apple_rust:::60.0",
+          "Apple___Cedar_apple_rust:::12.0",
+          "Apple___Cedar_apple_rust:::17.0",
+          "Apple___Cedar_apple_rust:::8.0",
+          "Apple___Cedar_apple_rust:::40.0",
+          "Apple___Cedar_apple_rust:::30.0",
+          "Apple___Cedar_apple_rust:::48.0",
+          "Apple___Cedar_apple_rust:::16.0",
+          "Apple___Cedar_apple_rust:::56.0",
+          "Apple___Cedar_apple_rust:::57.0",
+          "Apple___Cedar_apple_rust:::47.0",
+          "Apple___Cedar_apple_rust:::41.0",
+          "Apple___Cedar_apple_rust:::14.0",
+          "Apple___Cedar_apple_rust:::19.0",
+          "Apple___Cedar_apple_rust:::45.0",
+          "Apple___Cedar_apple_rust:::10.0",
+          "Apple___Cedar_apple_rust:::35.0",
+          "Apple___Cedar_apple_rust:::20.0",
+          "Apple___Cedar_apple_rust:::49.0",
+          "Apple___Cedar_apple_rust:::26.0",
+          "Apple___Cedar_apple_rust:::13.0",
+          "Apple___Cedar_apple_rust:::42.0",
+          "Apple___Cedar_apple_rust:::34.0",
+          "Apple___Cedar_apple_rust:::59.0",
+          "Apple___Cedar_apple_rust:::37.0",
+          "Apple___Cedar_apple_rust:::36.0",
+          "Apple___Cedar_apple_rust:::3.0",
+          "Apple___healthy:::125.0",
+          "Apple___Cedar_apple_rust:::43.0",
+          "Apple___Cedar_apple_rust:::28.0",
+          "Apple___Cedar_apple_rust:::29.0",
+          "Apple___Apple_scab:::20.0",
+          "Apple___Apple_scab:::66.0",
+          "Apple___healthy:::128.0",
+          "Apple___Apple_scab:::12.0",
+          "Apple___healthy:::136.0",
+          "Apple___Apple_scab:::11.0",
+          "Apple___healthy:::185.0",
+          "Apple___Apple_scab:::32.0",
+          "Apple___healthy:::193.0",
+          "Apple___healthy:::134.0",
+          "Apple___Apple_scab:::108.0",
+          "Apple___Apple_scab:::72.0",
+          "Apple___Apple_scab:::85.0",
+          "Apple___Apple_scab:::83.0",
+          "Apple___Apple_scab:::1.0",
+          "Apple___healthy:::191.0",
+          "Apple___healthy:::183.0",
+          "Apple___healthy:::189.0",
+          "Apple___Apple_scab:::94.0"
+        ],
+        "macro_f1": 0.9944414666587259,
+        "accuracy": 0.9974093264248705,
+        "f1_by_class": {
+          "Apple___Apple_scab": 0.9948186528497409,
+          "Apple___Cedar_apple_rust": 0.9885057471264368,
+          "Apple___healthy": 1.0
+        },
+        "test": {
+          "macro_f1": 0.9856975577116093,
+          "accuracy": 0.9842931937172775,
+          "f1_by_class": {
+            "Apple___Apple_scab": 0.9693877551020408,
+            "Apple___Cedar_apple_rust": 1.0,
+            "Apple___healthy": 0.9877049180327869
+          }
+        },
+        "train_seconds": 15.631680727005005
+      },
+      {
+        "round": 2,
+        "labelled_images": 904,
+        "labelled_groups": 169,
+        "acquired_images": 267,
+        "acquired_class_counts": {
+          "Apple___Apple_scab": 223,
+          "Apple___Cedar_apple_rust": 0,
+          "Apple___healthy": 44
+        },
+        "acquired_groups": [
+          "Apple___Apple_scab:::95.0",
+          "Apple___healthy:::116.0",
+          "Apple___Apple_scab:::67.0",
+          "Apple___Apple_scab:::93.0",
+          "Apple___Apple_scab:::63.0",
+          "Apple___Apple_scab:::59.0",
+          "Apple___Apple_scab:::74.0",
+          "Apple___healthy:::124.0",
+          "Apple___Apple_scab:::2.0",
+          "Apple___Apple_scab:::4.0",
+          "Apple___Apple_scab:::103.0",
+          "Apple___Apple_scab:::56.0",
+          "Apple___healthy:::121.0",
+          "Apple___Apple_scab:::21.0",
+          "Apple___Apple_scab:::62.0",
+          "Apple___Apple_scab:::70.0",
+          "Apple___Apple_scab:::89.0",
+          "Apple___Apple_scab:::60.0",
+          "Apple___Apple_scab:::22.0",
+          "Apple___Apple_scab:::5.0",
+          "Apple___Apple_scab:::104.0",
+          "Apple___Apple_scab:::82.0",
+          "Apple___Apple_scab:::80.0",
+          "Apple___healthy:::91.0",
+          "Apple___Apple_scab:::6.0",
+          "Apple___Apple_scab:::71.0",
+          "Apple___Apple_scab:::86.0",
+          "Apple___Apple_scab:::50.0",
+          "Apple___Apple_scab:::10.0",
+          "Apple___Apple_scab:::97.0",
+          "Apple___healthy:::41.0",
+          "Apple___healthy:::105.0",
+          "Apple___Apple_scab:::76.0",
+          "Apple___Apple_scab:::23.0",
+          "Apple___Apple_scab:::44.0",
+          "Apple___Apple_scab:::91.0",
+          "Apple___healthy:::50.0",
+          "Apple___Apple_scab:::78.0",
+          "Apple___Apple_scab:::33.0",
+          "Apple___healthy:::89.0",
+          "Apple___Apple_scab:::87.0",
+          "Apple___Apple_scab:::30.0",
+          "Apple___healthy:::133.0",
+          "Apple___Apple_scab:::53.0",
+          "Apple___Apple_scab:::15.0",
+          "Apple___Apple_scab:::38.0",
+          "Apple___Apple_scab:::18.0"
+        ],
+        "macro_f1": 0.9888116358986654,
+        "accuracy": 0.9948186528497409,
+        "f1_by_class": {
+          "Apple___Apple_scab": 0.9896907216494846,
+          "Apple___Cedar_apple_rust": 0.9767441860465116,
+          "Apple___healthy": 1.0
+        },
+        "test": {
+          "macro_f1": 0.9975939976573135,
+          "accuracy": 0.9973821989528796,
+          "f1_by_class": {
+            "Apple___Apple_scab": 0.9948186528497409,
+            "Apple___Cedar_apple_rust": 1.0,
+            "Apple___healthy": 0.9979633401221996
+          }
+        },
+        "train_seconds": 14.895548582077026
+      }
+    ],
+    "random": [
+      {
+        "round": 0,
+        "labelled_images": 367,
+        "labelled_groups": 64,
+        "class_counts": {
+          "Apple___Apple_scab": 89,
+          "Apple___Cedar_apple_rust": 40,
+          "Apple___healthy": 238
+        },
+        "macro_f1": 0.905157952586889,
+        "accuracy": 0.9507772020725389,
+        "f1_by_class": {
+          "Apple___Apple_scab": 0.9207920792079208,
+          "Apple___Cedar_apple_rust": 0.8108108108108109,
+          "Apple___healthy": 0.9838709677419355
+        },
+        "test": {
+          "macro_f1": 0.9321974517658883,
+          "accuracy": 0.9581151832460733,
+          "f1_by_class": {
+            "Apple___Apple_scab": 0.9261083743842364,
+            "Apple___Cedar_apple_rust": 0.8888888888888888,
+            "Apple___healthy": 0.9815950920245399
+          }
+        },
+        "train_seconds": 20.753258228302002
+      },
+      {
+        "round": 1,
+        "labelled_images": 638,
+        "labelled_groups": 108,
+        "acquired_images": 271,
+        "acquired_class_counts": {
+          "Apple___Apple_scab": 92,
+          "Apple___Cedar_apple_rust": 24,
+          "Apple___healthy": 155
+        },
+        "acquired_groups": [
+          "Apple___Cedar_apple_rust:::26.0",
+          "Apple___Apple_scab:::21.0",
+          "Apple___Apple_scab:::89.0",
+          "Apple___healthy:::13.0",
+          "Apple___healthy:::222.0",
+          "Apple___healthy:::61.0",
+          "Apple___Apple_scab:::20.0",
+          "Apple___Apple_scab:::108.0",
+          "Apple___Cedar_apple_rust:::41.0",
+          "Apple___Cedar_apple_rust:::51.0",
+          "Apple___healthy:::53.0",
+          "Apple___Apple_scab:::66.0",
+          "Apple___healthy:::147.0",
+          "Apple___healthy:::2.0",
+          "Apple___Cedar_apple_rust:::67.0",
+          "Apple___Apple_scab:::12.0",
+          "Apple___healthy:::203.0",
+          "Apple___Apple_scab:::30.0",
+          "Apple___healthy:::38.0",
+          "Apple___healthy:::5.0",
+          "Apple___healthy:::217.0",
+          "Apple___healthy:::6.0",
+          "Apple___healthy:::23.0",
+          "Apple___healthy:::227.0",
+          "Apple___Apple_scab:::13.0",
+          "Apple___healthy:::245.0",
+          "Apple___healthy:::225.0",
+          "Apple___Apple_scab:::67.0",
+          "Apple___healthy:::107.0",
+          "Apple___healthy:::176.0",
+          "Apple___healthy:::165.0",
+          "Apple___healthy:::125.0",
+          "Apple___Cedar_apple_rust:::56.0",
+          "Apple___healthy:::84.0",
+          "Apple___healthy:::254.0",
+          "Apple___Apple_scab:::60.0",
+          "Apple___Cedar_apple_rust:::1.0",
+          "Apple___healthy:::240.0",
+          "Apple___Apple_scab:::56.0",
+          "Apple___Apple_scab:::104.0",
+          "Apple___healthy:::50.0",
+          "Apple___Apple_scab:::103.0",
+          "Apple___Apple_scab:::74.0",
+          "Apple___healthy:::93.0"
+        ],
+        "macro_f1": 0.8989298867347649,
+        "accuracy": 0.9559585492227979,
+        "f1_by_class": {
+          "Apple___Apple_scab": 0.9230769230769231,
+          "Apple___Cedar_apple_rust": 0.7777777777777778,
+          "Apple___healthy": 0.9959349593495935
+        },
+        "test": {
+          "macro_f1": 0.9277915968755854,
+          "accuracy": 0.9528795811518325,
+          "f1_by_class": {
+            "Apple___Apple_scab": 0.9170731707317074,
+            "Apple___Cedar_apple_rust": 0.8888888888888888,
+            "Apple___healthy": 0.9774127310061602
+          }
+        },
+        "train_seconds": 15.790475606918335
+      },
+      {
+        "round": 2,
+        "labelled_images": 907,
+        "labelled_groups": 155,
+        "acquired_images": 269,
+        "acquired_class_counts": {
+          "Apple___Apple_scab": 48,
+          "Apple___Cedar_apple_rust": 47,
+          "Apple___healthy": 174
+        },
+        "acquired_groups": [
+          "Apple___Cedar_apple_rust:::30.0",
+          "Apple___healthy:::253.0",
+          "Apple___healthy:::68.0",
+          "Apple___Cedar_apple_rust:::24.0",
+          "Apple___healthy:::34.0",
+          "Apple___healthy:::131.0",
+          "Apple___Apple_scab:::11.0",
+          "Apple___Cedar_apple_rust:::37.0",
+          "Apple___healthy:::98.0",
+          "Apple___healthy:::208.0",
+          "Apple___healthy:::32.0",
+          "Apple___healthy:::196.0",
+          "Apple___healthy:::14.0",
+          "Apple___healthy:::231.0",
+          "Apple___Cedar_apple_rust:::19.0",
+          "Apple___Apple_scab:::15.0",
+          "Apple___Cedar_apple_rust:::35.0",
+          "Apple___healthy:::124.0",
+          "Apple___healthy:::86.0",
+          "Apple___Cedar_apple_rust:::3.0",
+          "Apple___healthy:::218.0",
+          "Apple___healthy:::9.0",
+          "Apple___Apple_scab:::78.0",
+          "Apple___Cedar_apple_rust:::16.0",
+          "Apple___healthy:::148.0",
+          "Apple___Apple_scab:::70.0",
+          "Apple___healthy:::45.0",
+          "Apple___Apple_scab:::84.0",
+          "Apple___healthy:::85.0",
+          "Apple___Apple_scab:::18.0",
+          "Apple___healthy:::201.0",
+          "Apple___healthy:::200.0",
+          "Apple___healthy:::244.0",
+          "Apple___Apple_scab:::62.0",
+          "Apple___healthy:::49.0",
+          "Apple___Cedar_apple_rust:::32.0",
+          "Apple___healthy:::89.0",
+          "Apple___healthy:::205.0",
+          "Apple___Cedar_apple_rust:::69.0",
+          "Apple___healthy:::128.0",
+          "Apple___Cedar_apple_rust:::13.0",
+          "Apple___healthy:::236.0",
+          "Apple___healthy:::183.0",
+          "Apple___Cedar_apple_rust:::47.0",
+          "Apple___healthy:::65.0",
+          "Apple___Apple_scab:::23.0",
+          "Apple___Cedar_apple_rust:::57.0"
+        ],
+        "macro_f1": 0.9589691319850049,
+        "accuracy": 0.9792746113989638,
+        "f1_by_class": {
+          "Apple___Apple_scab": 0.9693877551020408,
+          "Apple___Cedar_apple_rust": 0.9135802469135802,
+          "Apple___healthy": 0.9939393939393939
+        },
+        "test": {
+          "macro_f1": 0.9798378984202759,
+          "accuracy": 0.981675392670157,
+          "f1_by_class": {
+            "Apple___Apple_scab": 0.9644670050761421,
+            "Apple___Cedar_apple_rust": 0.9873417721518988,
+            "Apple___healthy": 0.9877049180327869
+          }
+        },
+        "train_seconds": 14.876713752746582
+      }
+    ]
+  },
+  "noise_floor_repeat_of_random_r2": {
+    "macro_f1": 0.9728318321303568,
+    "accuracy": 0.9844559585492227,
+    "f1_by_class": {
+      "Apple___Apple_scab": 0.9690721649484536,
+      "Apple___Cedar_apple_rust": 0.9534883720930233,
+      "Apple___healthy": 0.9959349593495935
+    },
+    "test": {
+      "macro_f1": 0.9736982853547271,
+      "accuracy": 0.9712041884816754,
+      "f1_by_class": {
+        "Apple___Apple_scab": 0.9435897435897436,
+        "Apple___Cedar_apple_rust": 1.0,
+        "Apple___healthy": 0.9775051124744376
+      }
+    }
+  },
+  "seconds": 98.79929852485657
+}

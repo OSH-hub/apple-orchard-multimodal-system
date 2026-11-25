@@ -1,0 +1,133 @@
+{
+ "note": "locked test split; frozen configuration of protocol 4-4; confidence thresholds fixed from validation; evaluated once",
+ "split": "test",
+ "dataset": "erwiam_within",
+ "seed": 2,
+ "fusion_iou": 0.55,
+ "bootstrap": {
+  "group_unit": "minute_group",
+  "groups": 21,
+  "group_sizes": [
+   72,
+   13,
+   10,
+   10,
+   9,
+   8,
+   8,
+   8,
+   8,
+   7,
+   7,
+   7,
+   6,
+   6,
+   5,
+   5,
+   5,
+   4,
+   3,
+   2,
+   1
+  ],
+  "images": 204,
+  "draws": 2000,
+  "seed": 0,
+  "note": "group은 촬영 묶음 단위, image는 영상 단위 재표집. 묶음 수가 적으면 group 구간은 불안정하고 image 구간은 영상 간 의존을 무시해 좁게 나온다."
+ },
+ "single": {
+  "baseline": {
+   "map50": 0.516,
+   "map50_ci95": {
+    "group": [
+     0.476,
+     0.57
+    ],
+    "image": [
+     0.477,
+     0.567
+    ]
+   },
+   "by_class": {
+    "FLOWER": 0.798,
+    "SHOOT_": 0.396,
+    "MAYBE_": 0.319,
+    "LEAF__": 0.55
+   },
+   "operating_conf_fixed_from_val": 0.469,
+   "precision": 0.614,
+   "recall": 0.553,
+   "f1": 0.582
+  }
+ },
+ "ensemble": {
+  "all_three": {
+   "models": [
+    "baseline",
+    "aug",
+    "x"
+   ],
+   "map50": 0.56,
+   "map50_ci95": {
+    "group": [
+     0.51,
+     0.635
+    ],
+    "image": [
+     0.522,
+     0.611
+    ]
+   },
+   "by_class": {
+    "FLOWER": 0.827,
+    "SHOOT_": 0.405,
+    "MAYBE_": 0.371,
+    "LEAF__": 0.637
+   },
+   "operating_conf_fixed_from_val": 0.173,
+   "precision": 0.561,
+   "recall": 0.641,
+   "f1": 0.598,
+   "minus_single_paired": {
+    "baseline": {
+     "difference": 0.044,
+     "ci95": {
+      "group": [
+       0.012,
+       0.082
+      ],
+      "image": [
+       0.022,
+       0.066
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.996,
+      "image": 1.0
+     }
+    }
+   }
+  }
+ },
+ "two_class_model": {
+  "map50": 0.742,
+  "map50_ci95": {
+   "group": [
+    0.697,
+    0.786
+   ],
+   "image": [
+    0.714,
+    0.772
+   ]
+  },
+  "by_class": {
+   "FLOWER": 0.766,
+   "SYMPTOM": 0.718
+  },
+  "operating_conf_fixed_from_val": 0.363,
+  "precision": 0.706,
+  "recall": 0.685,
+  "f1": 0.695
+ }
+}

@@ -1,0 +1,218 @@
+{
+ "main": {
+  "seeds": 10,
+  "round0": {
+   "mean": 0.8871,
+   "min": 0.7796,
+   "max": 0.951
+  },
+  "uncertainty_r1": {
+   "mean": 0.9913,
+   "min": 0.9826,
+   "max": 1.0
+  },
+  "uncertainty_r2": {
+   "mean": 0.9922,
+   "min": 0.9831,
+   "max": 0.9945
+  },
+  "random_r1": {
+   "mean": 0.8706,
+   "min": 0.6367,
+   "max": 0.957
+  },
+  "random_r2": {
+   "mean": 0.9329,
+   "min": 0.8952,
+   "max": 0.9758
+  },
+  "random_r2_repeat": {
+   "mean": 0.8976,
+   "min": 0.7511,
+   "max": 0.9808
+  },
+  "uncertainty_r2_minus_round0": {
+   "mean": 0.1051,
+   "ci95": [
+    0.0704,
+    0.1398
+   ],
+   "min": 0.0379,
+   "max": 0.2149,
+   "positive_seeds": 10
+  },
+  "random_r2_minus_round0": {
+   "mean": 0.0458,
+   "ci95": [
+    0.0168,
+    0.0748
+   ],
+   "min": -0.0089,
+   "max": 0.1155,
+   "positive_seeds": 8
+  },
+  "uncertainty_r2_minus_random_r2": {
+   "mean": 0.0593,
+   "ci95": [
+    0.0368,
+    0.0819
+   ],
+   "min": 0.0151,
+   "max": 0.0994,
+   "positive_seeds": 10
+  },
+  "noise_floor_abs_random_r2_minus_repeat": {
+   "mean": 0.0462,
+   "min": 0.0007,
+   "max": 0.165
+  },
+  "labelled_images_r2": {
+   "uncertainty": {
+    "mean": 902.2,
+    "min": 896,
+    "max": 910
+   },
+   "random": {
+    "mean": 903.4,
+    "min": 897,
+    "max": 908
+   }
+  },
+  "acquired_class_counts_mean": {
+   "uncertainty": {
+    "r1": {
+     "Apple___Apple_scab": 106.6,
+     "Apple___Cedar_apple_rust": 151.2,
+     "Apple___healthy": 12.3
+    },
+    "r2": {
+     "Apple___Apple_scab": 102.3,
+     "Apple___Cedar_apple_rust": 0,
+     "Apple___healthy": 167.3
+    }
+   },
+   "random": {
+    "r1": {
+     "Apple___Apple_scab": 65.5,
+     "Apple___Cedar_apple_rust": 29.4,
+     "Apple___healthy": 175.2
+    },
+    "r2": {
+     "Apple___Apple_scab": 66.8,
+     "Apple___Cedar_apple_rust": 27.4,
+     "Apple___healthy": 176.6
+    }
+   }
+  },
+  "pool_class_counts_note": "interval = paired t over seeds (df 9)",
+  "split_evaluated": "val"
+ },
+ "low": {
+  "seeds": 10,
+  "round0": {
+   "mean": 0.8892,
+   "min": 0.8523,
+   "max": 0.923
+  },
+  "uncertainty_r1": {
+   "mean": 0.9409,
+   "min": 0.611,
+   "max": 0.9843
+  },
+  "uncertainty_r2": {
+   "mean": 0.9827,
+   "min": 0.9504,
+   "max": 0.9952
+  },
+  "random_r1": {
+   "mean": 0.8639,
+   "min": 0.5883,
+   "max": 0.9734
+  },
+  "random_r2": {
+   "mean": 0.8933,
+   "min": 0.7785,
+   "max": 0.9808
+  },
+  "random_r2_repeat": {
+   "mean": 0.8098,
+   "min": 0.5453,
+   "max": 0.9689
+  },
+  "uncertainty_r2_minus_round0": {
+   "mean": 0.0935,
+   "ci95": [
+    0.0688,
+    0.1182
+   ],
+   "min": 0.0274,
+   "max": 0.1397,
+   "positive_seeds": 10
+  },
+  "random_r2_minus_round0": {
+   "mean": 0.004,
+   "ci95": [
+    -0.0454,
+    0.0535
+   ],
+   "min": -0.125,
+   "max": 0.113,
+   "positive_seeds": 6
+  },
+  "uncertainty_r2_minus_random_r2": {
+   "mean": 0.0895,
+   "ci95": [
+    0.0426,
+    0.1363
+   ],
+   "min": 0.0035,
+   "max": 0.1942,
+   "positive_seeds": 10
+  },
+  "noise_floor_abs_random_r2_minus_repeat": {
+   "mean": 0.0917,
+   "min": 0.0053,
+   "max": 0.3447
+  },
+  "labelled_images_r2": {
+   "uncertainty": {
+    "mean": 280,
+    "min": 276,
+    "max": 286
+   },
+   "random": {
+    "mean": 279.5,
+    "min": 273,
+    "max": 282
+   }
+  },
+  "acquired_class_counts_mean": {
+   "uncertainty": {
+    "r1": {
+     "Apple___Apple_scab": 36.5,
+     "Apple___Cedar_apple_rust": 47.1,
+     "Apple___healthy": 7.2
+    },
+    "r2": {
+     "Apple___Apple_scab": 66.9,
+     "Apple___Cedar_apple_rust": 9.6,
+     "Apple___healthy": 15
+    }
+   },
+   "random": {
+    "r1": {
+     "Apple___Apple_scab": 23.1,
+     "Apple___Cedar_apple_rust": 9.6,
+     "Apple___healthy": 58.4
+    },
+    "r2": {
+     "Apple___Apple_scab": 21.3,
+     "Apple___Cedar_apple_rust": 10.8,
+     "Apple___healthy": 58.6
+    }
+   }
+  },
+  "pool_class_counts_note": "interval = paired t over seeds (df 9)",
+  "split_evaluated": "val"
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "ensemble_vs_evaluation_code": {
+    "images": 30,
+    "boxes_at_conf_0.1": 105,
+    "images_with_different_box_count": 0,
+    "max_abs_score_diff": 4.961900711059064e-05,
+    "max_abs_box_coordinate_diff_px": 0.0499272626821039
+  },
+  "uncertainty_vs_experiment_code": {
+    "images": 30,
+    "pool_images_with_exif_rotation": 0,
+    "rotated_images_checked": 0,
+    "max_abs_diff": 6.931600570680985e-05,
+    "images_with_diff_above_0.01": 0
+  },
+  "pass": true
+}

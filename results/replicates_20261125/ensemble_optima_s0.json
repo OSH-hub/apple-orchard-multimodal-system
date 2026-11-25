@@ -1,0 +1,350 @@
+{
+ "note": "validation split only; no new training",
+ "dataset": "optima",
+ "seed": 0,
+ "fusion_iou": 0.55,
+ "bootstrap": {
+  "group_unit": "group_id",
+  "groups": 4,
+  "group_sizes": [
+   57,
+   16,
+   3,
+   1
+  ],
+  "images": 77,
+  "draws": 2000,
+  "seed": 0,
+  "note": "group은 촬영 묶음 단위, image는 영상 단위 재표집. 묶음 수가 적으면 group 구간은 불안정하고 image 구간은 영상 간 의존을 무시해 좁게 나온다."
+ },
+ "single": {
+  "baseline": {
+   "map50": 0.475,
+   "map50_ci95": {
+    "group": [
+     0.22,
+     0.518
+    ],
+    "image": [
+     0.416,
+     0.538
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.475
+   },
+   "operating_conf_max_f1": 0.364,
+   "precision": 0.633,
+   "recall": 0.434,
+   "f1": 0.515
+  },
+  "aug": {
+   "map50": 0.519,
+   "map50_ci95": {
+    "group": [
+     0.294,
+     0.779
+    ],
+    "image": [
+     0.458,
+     0.583
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.519
+   },
+   "operating_conf_max_f1": 0.167,
+   "precision": 0.686,
+   "recall": 0.474,
+   "f1": 0.561
+  },
+  "x": {
+   "map50": 0.525,
+   "map50_ci95": {
+    "group": [
+     0.33,
+     0.592
+    ],
+    "image": [
+     0.457,
+     0.592
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.525
+   },
+   "operating_conf_max_f1": 0.506,
+   "precision": 0.659,
+   "recall": 0.486,
+   "f1": 0.559
+  },
+  "i1600": {
+   "map50": 0.507,
+   "map50_ci95": {
+    "group": [
+     0.448,
+     0.528
+    ],
+    "image": [
+     0.446,
+     0.572
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.507
+   },
+   "operating_conf_max_f1": 0.416,
+   "precision": 0.721,
+   "recall": 0.429,
+   "f1": 0.538
+  },
+  "augx": {
+   "map50": 0.537,
+   "map50_ci95": {
+    "group": [
+     0.287,
+     0.61
+    ],
+    "image": [
+     0.476,
+     0.599
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.537
+   },
+   "operating_conf_max_f1": 0.28,
+   "precision": 0.599,
+   "recall": 0.486,
+   "f1": 0.536
+  }
+ },
+ "ensemble": {
+  "all_five": {
+   "models": [
+    "baseline",
+    "aug",
+    "x",
+    "i1600",
+    "augx"
+   ],
+   "map50": 0.592,
+   "map50_ci95": {
+    "group": [
+     0.449,
+     0.645
+    ],
+    "image": [
+     0.538,
+     0.647
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.592
+   },
+   "operating_conf_max_f1": 0.164,
+   "precision": 0.699,
+   "recall": 0.543,
+   "f1": 0.611,
+   "minus_single_paired": {
+    "baseline": {
+     "difference": 0.117,
+     "ci95": {
+      "group": [
+       0.02,
+       0.378
+      ],
+      "image": [
+       0.075,
+       0.157
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 1.0,
+      "image": 1.0
+     }
+    },
+    "aug": {
+     "difference": 0.073,
+     "ci95": {
+      "group": [
+       -0.181,
+       0.153
+      ],
+      "image": [
+       0.022,
+       0.121
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.922,
+      "image": 0.997
+     }
+    },
+    "x": {
+     "difference": 0.067,
+     "ci95": {
+      "group": [
+       0.007,
+       0.127
+      ],
+      "image": [
+       0.04,
+       0.097
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.983,
+      "image": 1.0
+     }
+    },
+    "i1600": {
+     "difference": 0.085,
+     "ci95": {
+      "group": [
+       -0.009,
+       0.115
+      ],
+      "image": [
+       0.041,
+       0.126
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.902,
+      "image": 1.0
+     }
+    },
+    "augx": {
+     "difference": 0.055,
+     "ci95": {
+      "group": [
+       0.022,
+       0.173
+      ],
+      "image": [
+       0.024,
+       0.083
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 1.0,
+      "image": 1.0
+     }
+    }
+   }
+  },
+  "top_three": {
+   "models": [
+    "augx",
+    "aug",
+    "x"
+   ],
+   "map50": 0.563,
+   "map50_ci95": {
+    "group": [
+     0.362,
+     0.646
+    ],
+    "image": [
+     0.506,
+     0.626
+    ]
+   },
+   "by_class": {
+    "apple_scab": 0.563
+   },
+   "operating_conf_max_f1": 0.2,
+   "precision": 0.735,
+   "recall": 0.474,
+   "f1": 0.576,
+   "minus_single_paired": {
+    "baseline": {
+     "difference": 0.088,
+     "ci95": {
+      "group": [
+       -0.077,
+       0.426
+      ],
+      "image": [
+       0.032,
+       0.143
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.887,
+      "image": 0.999
+     }
+    },
+    "aug": {
+     "difference": 0.044,
+     "ci95": {
+      "group": [
+       -0.133,
+       0.07
+      ],
+      "image": [
+       -0.001,
+       0.089
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.807,
+      "image": 0.973
+     }
+    },
+    "x": {
+     "difference": 0.038,
+     "ci95": {
+      "group": [
+       0.03,
+       0.054
+      ],
+      "image": [
+       0.016,
+       0.064
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 1.0,
+      "image": 1.0
+     }
+    },
+    "i1600": {
+     "difference": 0.056,
+     "ci95": {
+      "group": [
+       -0.107,
+       0.151
+      ],
+      "image": [
+       0.003,
+       0.11
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 0.748,
+      "image": 0.98
+     }
+    },
+    "augx": {
+     "difference": 0.026,
+     "ci95": {
+      "group": [
+       0.013,
+       0.146
+      ],
+      "image": [
+       -0.002,
+       0.056
+      ]
+     },
+     "share_of_draws_above_zero": {
+      "group": 1.0,
+      "image": 0.963
+     }
+    }
+   }
+  }
+ }
+}

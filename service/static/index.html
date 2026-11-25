@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노지 사과 통합 모니터</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2420;--mute:#66706a;--line:#dfe3dd;--ok:#2f7d4f;--warn:#b7791f;--bad:#b83a3a;--accent:#2b6cb0}
+@media (prefers-color-scheme:dark){:root{--bg:#141815;--card:#1d2320;--ink:#e6ebe7;--mute:#98a39c;--line:#2e3632;--ok:#5fbf85;--warn:#e0a84a;--bad:#e57373;--accent:#7fb2e6}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Malgun Gothic",sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+h1{font-size:18px;margin:0}h2{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:600}
+main{padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.wide{grid-column:1/-1}.kpis{display:flex;flex-wrap:wrap;gap:8px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-width:96px}.kpi b{display:block;font-size:18px}
+.kpi span{color:var(--mute);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:0 6px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.degraded,.warn{color:var(--warn)}.error,.not_available,.bad{color:var(--bad)}.not_evaluable{color:var(--mute)}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.shot{border:1px solid var(--line);border-radius:6px;overflow:hidden}.shot canvas{width:100%;display:block;background:#000}
+.shot div{padding:4px 8px;font-size:12px}
+svg{width:100%;height:170px;display:block}button{font:inherit;padding:2px 8px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--accent);cursor:pointer}
+.note{color:var(--mute);font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><h1>노지 사과 통합 모니터</h1><span id="meta" class="note"></span></header>
+<main>
+<section class="wide"><h2>요청 처리 상태</h2><div class="kpis" id="kpis"></div>
+<div class="note">누락·지연·역순·중복은 재생 시나리오에서 일부러 만든 조건을 포함한다.</div></section>
+<section class="wide"><h2>최근 탐지 (현재 영상의 증상 탐지이며 미래 발병 예측이 아님)</h2><div class="shots" id="shots"></div></section>
+<section><h2>꽃 온도 추정·예측</h2><svg id="chart" viewBox="0 0 600 170" preserveAspectRatio="none"></svg><div class="scroll"><table id="sensor"></table></div></section>
+<section><h2>과실 직경 추이</h2><div class="scroll"><table id="size"></table></div><div class="note">직경 추정 오차가 짧은 기간의 변화량과 비슷한 크기다. 변화량은 참고값이다.</div></section>
+<section><h2>잎 병해 분류</h2><div class="scroll"><table id="leaf"></table></div><div class="note">배경이 단순한 잎 영상으로 학습한 모델이다.</div></section>
+<section><h2>당도 등급 (영상·센서 융합)</h2><div class="scroll"><table id="grade"></table></div><div class="note">NIR 판독 구간의 등급이다. 센서값이 없으면 영상만으로 답한다.</div></section>
+<section class="wide"><h2>현장 적응 이력</h2><div class="scroll"><table id="adapt"></table></div><div class="scroll" style="margin-top:8px"><table id="batches"></table></div>
+<div class="note">불확실성이 높은 영상을 라벨 작업 묶음으로 뽑고, 라벨을 더해 다시 학습한 모델을 등록해 교체한다.</div></section>
+<section><h2>경보 이력</h2><div class="scroll"><table id="alerts"></table></div><div class="note">같은 출처·같은 클래스는 24시간 안에 한 번만 알린다.</div></section>
+<section><h2>재학습 후보 (불확실성 높은 순)</h2><div class="scroll"><table id="al"></table></div></section>
+<section><h2>모델 버전</h2><div class="scroll"><table id="models"></table></div></section>
+<section><h2>3~7일 병해 예측</h2><div class="not_evaluable">평가 불가(not_evaluable). 영상·센서·개체별 발병일이 연결된 공개자료가 없어 값을 내지 않는다.</div>
+<h2 style="margin-top:12px">최근 오류</h2><div class="scroll"><table id="errors"></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const t=s=>s?String(s).replace("T"," ").slice(5,16):"";
+// 영문 표시(?lang=en): 화면 문구와 서버가 준 한국어 값을 영어로 바꿔 보여 준다. 저장된 응답은 바꾸지 않는다.
+const EN=new URLSearchParams(location.search).get("lang")==="en";
+const DICT=[["노지 사과 통합 모니터","Apple Orchard Integrated Monitor"],["요청 처리 상태","Request status"],
+["누락·지연·역순·중복은 재생 시나리오에서 일부러 만든 조건을 포함한다.","Counts include missing, late, out-of-order and duplicate inputs injected by the replay scenarios."],
+["최근 탐지 (현재 영상의 증상 탐지이며 미래 발병 예측이 아님)","Recent detections (symptoms visible in the current image)"],["꽃 온도 추정·예측","Flower temperature: nowcast and forecast"],
+["과실 직경 추이","Fruit diameter"],["직경 추정 오차가 짧은 기간의 변화량과 비슷한 크기다. 변화량은 참고값이다.","Changes over short intervals are indicative only."],
+["잎 병해 분류","Leaf disease classification"],["배경이 단순한 잎 영상으로 학습한 모델이다.","Model trained on leaf images with plain backgrounds."],
+["당도 등급 (영상·센서 융합)","Sugar grade (image + sensor fusion)"],["NIR 판독 구간의 등급이다. 센서값이 없으면 영상만으로 답한다.","Grades are NIR reading bands; without sensor values the image-only model answers."],
+["현장 적응 이력","Field adaptation history"],["불확실성이 높은 영상을 라벨 작업 묶음으로 뽑고, 라벨을 더해 다시 학습한 모델을 등록해 교체한다.","Uncertain images are drawn into labelling batches; retrained models are registered and activated."],
+["경보 이력","Alert history"],["같은 출처·같은 클래스는 24시간 안에 한 번만 알린다.","One alert per source and class within 24 h."],
+["재학습 후보 (불확실성 높은 순)","Retraining candidates (most uncertain first)"],["모델 버전","Model versions"],["3~7일 병해 예측","3–7 day disease forecast"],
+["평가 불가(not_evaluable). 영상·센서·개체별 발병일이 연결된 공개자료가 없어 값을 내지 않는다.","not_evaluable: no value is returned until linked onset data are available."],["최근 오류","Recent errors"],
+["전체 요청","Total requests"],["정상 응답률","Success rate"],["지연 중앙값","Median latency"],["지연 95%","95th pct. latency"],["입력 부족","Inputs missing"],["대체 모델 사용","Fallback used"],
+["오류 응답","Error responses"],["역순 입력","Out-of-order"],["지연 도착","Late arrival"],["중복 요청","Duplicates"],["억제된 경보","Suppressed alerts"],
+["예상 오차","Expected error"],["검증 성능","Validation"],["선정에 쓴 버전","Selecting version"],["학습된 버전","Trained version"],["학습에 사용","used for training"],["라벨 대기","awaiting labels"],
+["만든 시각","Created"],["사건 시각","Event time"],["학습 자료","Training data"],["영상 수","Images"],["라벨 수","Labelled"],["불확실성","Uncertainty"],["아직 없음","none yet"],
+["RGB + 촬영 거리 구분(깊이 없음)","RGB + distance group"],["RGB·깊이 융합","RGB-D fusion"],["영상 단독(센서 없음)","image only"],["영상·센서 후기 융합","image + sensor"],
+["검은별무늬병","Apple scab"],["붉은별무늬병","Cedar apple rust"],["(경보 기준 이상 ","(above alert threshold "],["서버 시작","Server started"],["자체 점검","self-test"],
+["1시간 뒤","+1 h"],["3시간 뒤","+3 h"],["사용 중","active"],["미도착","not arrived"],
+["관측","Observed"],["과제","Task"],["예측","Prediction"],["상태","Status"],["과실","Fruit"],["직경","Diameter"],["변화","Change"],["방식","Mode"],["출처","Source"],["판정","Class"],
+["확률","Prob."],["등급","Grade"],["계열","Lineage"],["회차","Round"],["버전","Version"],["선정","Selection"],["묶음","Batch"],["클래스","Class"],["신뢰도","Confidence"],["억제","Suppressed"],
+["표본","Sample"],["상자","Boxes"],["코드","Code"],["내용","Message"],["정상","Healthy"],["초기","initial"],["교체","Activate"],["추정","Nowcast"],["통과","passed"],["실패","failed"]]
+.sort((a,b)=>b[0].length-a[0].length);
+const tr=s=>{if(!EN)return s;s=String(s).replace(/(\d)일/g,"$1 d");for(const [k,e] of DICT)s=s.split(k).join(e);return s;};
+const NROW=EN?6:10;
+if(EN){document.documentElement.lang="en";document.title="Apple Orchard Integrated Monitor";
+  document.head.insertAdjacentHTML("beforeend","<style>td,th{white-space:nowrap}main{grid-template-columns:repeat(auto-fit,minmax(430px,1fr))}</style>");
+  for(const e of document.querySelectorAll("h1,h2,.note,.not_evaluable"))e.innerHTML=tr(e.innerHTML);}
+function table(el,head,rows){rows=rows.slice(0,el.id==="adapt"||el.id==="models"||el.id==="alerts"?99:NROW);el.innerHTML=tr("<tr>"+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+(rows.length?rows.map(r=>"<tr>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join(""):"<tr><td colspan="+head.length+" class=note>아직 없음</td></tr>"));}
+const st=s=>'<span class="tag '+esc(s)+'">'+esc(s)+"</span>";
+const drawn={};
+function shots(list){
+  const box=$("shots");
+  const ids=list.map(d=>d.event_id).join(",");
+  if(box.dataset.ids===ids)return; box.dataset.ids=ids; box.innerHTML="";
+  for(const d of list){
+    const div=document.createElement("div");div.className="shot";
+    const cv=document.createElement("canvas");div.appendChild(cv);
+    const cap=document.createElement("div");
+    cap.innerHTML=tr(esc(d.task)+" · "+esc(d.source_id)+" · "+t(d.observed_at)+"<br>상자 "+d.n_boxes+" (경보 기준 이상 "+d.n_alert_boxes+") · 불확실성 "+d.uncertainty+"<br><span class=note>"+esc(d.model_version)+"</span>");
+    div.appendChild(cap);box.appendChild(div);
+    const img=new Image();
+    img.onload=()=>{const s=Math.min(1,640/img.width);cv.width=img.width*s;cv.height=img.height*s;const c=cv.getContext("2d");c.drawImage(img,0,0,cv.width,cv.height);
+      c.lineWidth=2;c.font="12px sans-serif";
+      for(const b of d.boxes){const hot=b.confidence>=d.basis.alert_conf;c.strokeStyle=hot?"#ff5252":"#ffd54f";const [x1,y1,x2,y2]=b.xyxy.map(v=>v*s);c.strokeRect(x1,y1,x2-x1,y2-y1);
+        if(hot){c.fillStyle="#ff5252";c.fillText(b.class+" "+b.confidence.toFixed(2),x1+2,Math.max(12,y1-3));}}};
+    img.src="/v1/image?event_id="+d.event_id;
+  }
+}
+function chart(list){
+  const ok=list.filter(d=>d.prediction!=null).slice().reverse();
+  const svg=$("chart");
+  if(!ok.length){svg.innerHTML="";return;}
+  const xs=ok.map(d=>Date.parse(d.valid_until)),ys=ok.map(d=>d.prediction);
+  const x0=Math.min(...xs),x1=Math.max(...xs)||x0+1,y0=Math.min(...ys)-1,y1=Math.max(...ys)+1;
+  const X=v=>30+(v-x0)/Math.max(x1-x0,1)*560,Y=v=>160-(v-y0)/(y1-y0)*150;
+  const col={nowcast:"var(--accent)",fc1h:"var(--ok)",fc3h:"var(--warn)"};
+  let h='<text x="2" y="12" font-size="11" fill="var(--mute)">'+y1.toFixed(0)+'°C</text><text x="2" y="160" font-size="11" fill="var(--mute)">'+y0.toFixed(0)+'°C</text>';
+  for(const k of Object.keys(col)){const p=ok.filter(d=>d.task===k);if(!p.length)continue;
+    h+='<polyline fill="none" stroke="'+col[k]+'" stroke-width="1.5" points="'+p.map(d=>X(Date.parse(d.valid_until)).toFixed(1)+","+Y(d.prediction).toFixed(1)).join(" ")+'"/>';}
+  h+='<text x="40" y="12" font-size="11" fill="var(--accent)">추정</text><text x="80" y="12" font-size="11" fill="var(--ok)">1시간 뒤</text><text x="140" y="12" font-size="11" fill="var(--warn)">3시간 뒤</text>';
+  svg.innerHTML=tr(h);
+}
+async function tick(){
+  let s;try{s=await (await fetch("/v1/summary")).json();}catch(e){$("meta").textContent="서버에 연결할 수 없음";return;}
+  $("meta").textContent=tr("서버 시작 "+t(s.started)+" · 자체 점검 "+Object.entries(s.selftest).map(([k,v])=>k+(v.pass?" 통과":" 실패")).join(", "));
+  const n=(e,st)=>s.counts.filter(c=>(!e||c.endpoint===e)&&(!st||c.status===st)).reduce((a,c)=>a+c.n,0);
+  const k=[["전체 요청",s.total],["정상 응답률",(s.ok_rate*100).toFixed(1)+"%"],["지연 중앙값",s.latency_ms.p50==null?"-":s.latency_ms.p50.toFixed(0)+" ms"],["지연 95%",s.latency_ms.p95==null?"-":s.latency_ms.p95.toFixed(0)+" ms"],
+    ["입력 부족",n(null,"not_available")],["대체 모델 사용",n(null,"degraded")],["오류 응답",n(null,"error")],["역순 입력",s.flags.out_of_order],["지연 도착",s.flags.late],["중복 요청",s.flags.duplicate_requests],["억제된 경보",s.flags.suppressed_alerts]];
+  $("kpis").innerHTML=tr(k.map(([a,b])=>'<div class="kpi"><b>'+b+"</b><span>"+a+"</span></div>").join(""));
+  shots(s.detect);chart(s.sensor);
+  table($("sensor"),["관측","과제","예측","예상 오차","상태"],s.sensor.slice(0,8).map(d=>[t(d.observed_at),esc(d.task),d.prediction==null?"-":d.prediction.toFixed(1)+" °C",d.expected_error?"±"+d.expected_error.mae_on_validation+" °C":"-",st(d.status)+(d.inputs_not_available_yet?' <span class="note">미도착 '+d.inputs_not_available_yet+"</span>":"")]));
+  table($("size"),["관측","과실","직경","변화","방식","상태"],s.size.slice(0,10).map(d=>[t(d.observed_at),esc(d.source_id),d.diameter_mm==null?"-":d.diameter_mm.toFixed(1)+" mm",d.change?(d.change.change_mm>0?"+":"")+d.change.change_mm+" mm / "+d.change.days+"일":"-",esc(d.basis.mode||"-"),st(d.status)]));
+  const pct=v=>(v*100).toFixed(0)+"%",leafName=c=>({"Apple___Apple_scab":"검은별무늬병","Apple___Cedar_apple_rust":"붉은별무늬병","Apple___healthy":"정상"}[c]||c);
+  table($("leaf"),["관측","출처","판정","확률","불확실성"],(s.leaf||[]).map(d=>[t(d.observed_at),esc(d.source_id),esc(leafName(d.predicted)),pct(d.confidence),d.uncertainty]));
+  table($("grade"),["관측","출처","등급","확률","방식","상태"],(s.grade||[]).map(d=>[t(d.observed_at),esc(d.source_id),esc(d.grade),pct(d.confidence),esc(d.basis.mode),st(d.status)]));
+  const ad=s.adaptation||{lineages:{},batches:[]};
+  table($("adapt"),["계열","회차","버전","라벨 수","선정","검증 성능"],Object.entries(ad.lineages).flatMap(([k,v])=>v.map(r=>[esc(k),r.round,esc(r.version)+(r.active?' <span class="tag ok">사용 중</span>':""),r.labelled_images+" / "+r.pool_images,esc(r.selection==="initial"?"초기":"불확실성"),esc(Object.entries(r.validation).slice(0,1).map(([a,b])=>a+" "+(+b).toFixed(3)).join(""))])));
+  table($("batches"),["묶음","만든 시각","과제","선정에 쓴 버전","영상 수","상태","학습된 버전"],ad.batches.map(b=>[b.batch_id,t(b.created_at),esc(b.task),esc(b.model_version),b.n,esc(b.status==="used"?"학습에 사용":"라벨 대기"),esc(b.trained_version||"-")]));
+  table($("alerts"),["사건 시각","출처","과제","클래스","신뢰도","억제"],s.alerts.map(a=>[t(a.event_time),esc(a.source_id),esc(a.task),esc(a.class),a.confidence.toFixed(2),a.suppressed]));
+  table($("al"),["출처","표본","과제","불확실성","상자"],s.al_candidates.map(a=>[esc(a.source_id),esc(a.sample_id),esc(a.task),a.uncertainty,a.n_boxes]));
+  table($("models"),["과제","버전","검증 성능","학습 자료",""],s.models.map(m=>[esc(m.task),esc(m.version)+(m.active?' <span class="tag ok">사용 중</span>':""),esc(Object.entries(m.validation).map(([a,b])=>a+" "+(+b).toFixed(3)).join(", ")),EN?"":esc(m.trained_on),m.active?"":'<button onclick="act(\''+m.task+"','"+m.version+"')\">교체</button>"]));
+  table($("errors"),["관측","코드","내용"],s.errors.map(e=>[t(e.observed_at),esc(e.error.code),esc(e.error.message)]));
+}
+async function act(task,version){await fetch("/v1/models/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task,version})});tick();}
+tick();setInterval(tick,3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+{
+  "base": "http://127.0.0.1:8766",
+  "gpu_state_before": "0, 15 MiB, 0 %;1, 15 MiB, 0 %;2, 5190 MiB, 99 %;",
+  "levels": [
+    1,
+    4,
+    16
+  ],
+  "health": {
+    "status": "ok",
+    "started": "2026-11-25T17:28:43",
+    "selftest": {
+      "sensor_v1": {
+        "cases": 15,
+        "max_abs_diff": 3.3129628747019524e-06,
+        "pass": true
+      },
+      "size_v1": {
+        "cases": 5,
+        "max_abs_diff": 0.0,
+        "pass": true
+      },
+      "leaf_al_r0": {
+        "cases": 12,
+        "max_abs_diff": 0.00043454766273498535,
+        "pass": true
+      },
+      "leaf_al_r2": {
+        "cases": 12,
+        "max_abs_diff": 0.00046378374099731445,
+        "pass": true
+      },
+      "grade_v1": {
+        "cases": 12,
+        "max_abs_diff": 0.00080177774584822,
+        "pass": true
+      }
+    },
+    "active": {
+      "scab": "detect_scab_ens5",
+      "fireblight": "detect_fireblight_v2",
+      "leaf": "leaf_al_r2",
+      "grade": "grade_v1",
+      "sensor": "sensor_v1",
+      "size": "size_v1"
+    }
+  },
+  "endpoints": {
+    "detect_scab_ensemble": {
+      "model_version": "detect_scab_ens5",
+      "concurrency_1": {
+        "requests": 40,
+        "succeeded": 40,
+        "success_rate": 1.0,
+        "latency_ms_p50": 225.4,
+        "latency_ms_p95": 237.1,
+        "latency_ms_max": 241.0,
+        "throughput_req_per_s": 4.36,
+        "mean_request_kb": 4310.5,
+        "failures": []
+      },
+      "concurrency_4": {
+        "requests": 40,
+        "succeeded": 40,
+        "success_rate": 1.0,
+        "latency_ms_p50": 576.9,
+        "latency_ms_p95": 614.5,
+        "latency_ms_max": 717.5,
+        "throughput_req_per_s": 6.71,
+        "mean_request_kb": 4310.5,
+        "failures": []
+      },
+      "concurrency_16": {
+        "requests": 40,
+        "succeeded": 40,
+        "success_rate": 1.0,
+        "latency_ms_p50": 2223.7,
+        "latency_ms_p95": 2403.7,
+        "latency_ms_max": 2519.6,
+        "throughput_req_per_s": 6.67,
+        "mean_request_kb": 4310.5,
+        "failures": []
+      }
+    },
+    "detect_scab_single": {
+      "model_version": "detect_scab_v2",
+      "concurrency_1": {
+        "requests": 80,
+        "succeeded": 80,
+        "success_rate": 1.0,
+        "latency_ms_p50": 103.6,
+        "latency_ms_p95": 108.6,
+        "latency_ms_max": 113.0,
+        "throughput_req_per_s": 9.1,
+        "mean_request_kb": 4310.5,
+        "failures": []
+      },
+      "concurrency_4": {
+        "requests": 80,
+        "succeeded": 80,
+        "success_rate": 1.0,
+        "latency_ms_p50": 215.6,
+        "latency_ms_p95": 293.8,
+        "latency_ms_max": 381.1,
+        "throughput_req_per_s": 17.49,
+        "mean_request_kb": 4310.5,
+        "failures": []
+      },
+      "concurrency_16": {
+        "requests": 80,
+        "succeeded": 80,
+        "success_rate": 1.0,
+        "latency_ms_p50": 694.8,
+        "latency_ms_p95": 1056.7,
+        "latency_ms_max": 1141.5,
+        "throughput_req_per_s": 20.55,
+        "mean_request_kb": 4310.5,
+        "failures": []
+      }
+    },
+    "detect_fireblight_2class": {
+      "model_version": "detect_fireblight_v2",
+      "concurrency_1": {
+        "requests": 80,
+        "succeeded": 80,
+        "success_rate": 1.0,
+        "latency_ms_p50": 117.1,
+        "latency_ms_p95": 134.0,
+        "latency_ms_max": 139.4,
+        "throughput_req_per_s": 8.47,
+        "mean_request_kb": 243.6,
+        "failures": []
+      },
+      "concurrency_4": {
+        "requests": 80,
+        "succeeded": 80,
+        "success_rate": 1.0,
+        "latency_ms_p50": 313.9,
+        "latency_ms_p95": 403.7,
+        "latency_ms_max": 494.9,
+        "throughput_req_per_s": 12.6,
+        "mean_request_kb": 243.6,
+        "failures": []
+      },
+      "concurrency_16": {
+        "requests": 80,
+        "succeeded": 80,
+        "success_rate": 1.0,
+        "latency_ms_p50": 1072.1,
+        "latency_ms_p95": 1837.1,
+        "latency_ms_max": 2201.9,
+        "throughput_req_per_s": 13.64,
+        "mean_request_kb": 243.6,
+        "failures": []
+      }
+    },
+    "leaf": {
+      "model_version": "leaf_al_r2",
+      "concurrency_1": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 60.0,
+        "latency_ms_p95": 89.2,
+        "latency_ms_max": 99.5,
+        "throughput_req_per_s": 16.31,
+        "mean_request_kb": 18.4,
+        "failures": []
+      },
+      "concurrency_4": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 113.2,
+        "latency_ms_p95": 219.9,
+        "latency_ms_max": 313.1,
+        "throughput_req_per_s": 27.97,
+        "mean_request_kb": 18.4,
+        "failures": []
+      },
+      "concurrency_16": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 436.7,
+        "latency_ms_p95": 845.4,
+        "latency_ms_max": 1557.5,
+        "throughput_req_per_s": 31.3,
+        "mean_request_kb": 18.4,
+        "failures": []
+      }
+    },
+    "grade": {
+      "model_version": "grade_v1",
+      "concurrency_1": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 89.8,
+        "latency_ms_p95": 102.8,
+        "latency_ms_max": 111.3,
+        "throughput_req_per_s": 11.33,
+        "mean_request_kb": 69.8,
+        "failures": []
+      },
+      "concurrency_4": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 232.4,
+        "latency_ms_p95": 261.2,
+        "latency_ms_max": 291.8,
+        "throughput_req_per_s": 17.19,
+        "mean_request_kb": 69.8,
+        "failures": []
+      },
+      "concurrency_16": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 918.5,
+        "latency_ms_p95": 988.3,
+        "latency_ms_max": 1040.1,
+        "throughput_req_per_s": 17.31,
+        "mean_request_kb": 69.8,
+        "failures": []
+      }
+    },
+    "sensor": {
+      "model_version": "sensor_v1",
+      "concurrency_1": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 26.6,
+        "latency_ms_p95": 47.4,
+        "latency_ms_max": 51.5,
+        "throughput_req_per_s": 30.03,
+        "mean_request_kb": 7.7,
+        "failures": []
+      },
+      "concurrency_4": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 86.5,
+        "latency_ms_p95": 106.4,
+        "latency_ms_max": 130.3,
+        "throughput_req_per_s": 45.98,
+        "mean_request_kb": 7.7,
+        "failures": []
+      },
+      "concurrency_16": {
+        "requests": 120,
+        "succeeded": 120,
+        "success_rate": 1.0,
+        "latency_ms_p50": 327.4,
+        "latency_ms_p95": 390.4,
+        "latency_ms_max": 531.8,
+        "throughput_req_per_s": 48.66,
+        "mean_request_kb": 7.7,
+        "failures": []
+      }
+    },
+    "size": {
+      "model_version": "size_v1",
+      "concurrency_1": {
+        "requests": 200,
+        "succeeded": 200,
+        "success_rate": 1.0,
+        "latency_ms_p50": 41.9,
+        "latency_ms_p95": 43.1,
+        "latency_ms_max": 52.5,
+        "throughput_req_per_s": 23.91,
+        "mean_request_kb": 0.2,
+        "failures": []
+      },
+      "concurrency_4": {
+        "requests": 200,
+        "succeeded": 200,
+        "success_rate": 1.0,
+        "latency_ms_p50": 83.8,
+        "latency_ms_p95": 105.9,
+        "latency_ms_max": 126.0,
+        "throughput_req_per_s": 47.65,
+        "mean_request_kb": 0.2,
+        "failures": []
+      },
+      "concurrency_16": {
+        "requests": 200,
+        "succeeded": 200,
+        "success_rate": 1.0,
+        "latency_ms_p50": 253.2,
+        "latency_ms_p95": 409.1,
+        "latency_ms_max": 603.4,
+        "throughput_req_per_s": 59.3,
+        "mean_request_kb": 0.2,
+        "failures": []
+      }
+    }
+  },
+  "mixed": {
+    "concurrency": 8,
+    "composition": {
+      "detect_scab_ensemble": 40,
+      "detect_fireblight_2class": 40,
+      "leaf": 40,
+      "grade": 40,
+      "sensor": 40,
+      "size": 40
+    },
+    "requests": 240,
+    "succeeded": 240,
+    "success_rate": 1.0,
+    "latency_ms_p50": 466.6,
+    "latency_ms_p95": 694.2,
+    "latency_ms_max": 840.0,
+    "throughput_req_per_s": 18.39,
+    "mean_request_kb": 775.0,
+    "failures": []
+  },
+  "total_requests": 2520,
+  "pass": true,
+  "summary_after": {
+    "total": 2534,
+    "ok_rate": 1.0
+  }
+}
