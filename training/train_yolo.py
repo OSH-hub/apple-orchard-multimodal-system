@@ -14,9 +14,16 @@ import json
 import sys
 from pathlib import Path
 
-from ultralytics import YOLO
+from ultralytics import RTDETR
+from ultralytics import YOLO as _YOLO
 
 ROOT = Path.home() / "apple_p3"
+
+
+def YOLO(path):
+    """가중치 이름이 rtdetr 로 시작하면 RT-DETR 로 읽는다(비교 실험, 평가프로토콜 4-6절). 학습된 실행 폴더의 가중치는 실행 이름으로 가린다."""
+    p = Path(path)
+    return RTDETR(str(p)) if p.name.startswith("rtdetr") or "_rtdetr_" in p.parent.parent.name else _YOLO(str(p))
 CONFIG = {
     "weights": "yolov8m.pt",   # COCO 사전학습 가중치
     "imgsz": 1280,             # ERWIAM 1280x1280, OPTIMA 1600x1200

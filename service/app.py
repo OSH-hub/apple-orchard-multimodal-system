@@ -115,8 +115,10 @@ class Registry:
 
     def detector(self, version, file="weights.pt"):
         if (version, file) not in self.loaded:
-            from ultralytics import YOLO
-            self.loaded[version, file] = YOLO(str(Path(self.meta[version]["dir"]) / file))
+            from ultralytics import RTDETR, YOLO
+            # 모델 계열은 meta.json 의 family 로 구분한다(없으면 YOLO). 계열이 달라도 같은 경로·같은 응답 형식으로 서비스한다.
+            cls = RTDETR if self.meta[version].get("family") == "rtdetr" else YOLO
+            self.loaded[version, file] = cls(str(Path(self.meta[version]["dir"]) / file))
         return self.loaded[version, file]
 
     def detect_boxes(self, version, img):

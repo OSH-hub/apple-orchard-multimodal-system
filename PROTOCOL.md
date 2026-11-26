@@ -22,6 +22,16 @@ These rules were fixed before the corresponding experiments were run.
   `training/train_lstm_flower.py --test`).
 - No configuration or threshold is changed after the test results are seen.
 
+## Detector-family comparison
+
+Written before training. YOLOv5m (`yolov5mu.pt`), YOLO11m (`yolo11m.pt`) and RT-DETR-L (`rtdetr-l.pt`) are trained on OPTIMA and on
+four-class and two-class ERWIAM with the baseline settings (input size 1280, 100 epochs, early stopping after 30 epochs, batch size 8;
+batch size 4 for RT-DETR-L), three seeds each. Only the pretrained weights change. The confidence threshold is fixed on validation and
+each model is evaluated once on the test split with the same metric code and the same burst-level resampling as the system
+configuration. The system configuration is not changed by the outcome. Scripts: `training/run_comparison.sh`,
+`training/eval_comparison.py`, `training/run_comparison_eval.sh`. `service/check_family.py` checks that the registry serves an
+RT-DETR model with the same outputs as a direct call.
+
 ## Metrics and statistics
 
 - Detection: mAP@0.5 (mean of class-wise AP, 101-point interpolation); precision, recall and F1 at the confidence fixed on validation.

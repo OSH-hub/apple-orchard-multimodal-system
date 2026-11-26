@@ -1,0 +1,33 @@
+{
+ "note": "comparison model, protocol 4-6; confidence threshold fixed from validation; test evaluated once",
+ "dataset": "erwiam_within",
+ "model": "yolov5m",
+ "seed": 0,
+ "weights": "runs/erwiam_within_yolov5m_s0/weights/best.pt",
+ "val": {
+  "map50": 0.488,
+  "operating_conf_max_f1": 0.369,
+  "precision": 0.613,
+  "recall": 0.625,
+  "f1": 0.619
+ },
+ "test": {
+  "map50": 0.498,
+  "map50_ci95_group": [
+   0.458,
+   0.556
+  ],
+  "by_class": {
+   "FLOWER": 0.778,
+   "SHOOT_": 0.358,
+   "MAYBE_": 0.324,
+   "LEAF__": 0.534
+  },
+  "operating_conf_fixed_from_val": 0.369,
+  "precision": 0.557,
+  "recall": 0.589,
+  "f1": 0.573,
+  "groups": 21,
+  "images": 204
+ }
+}

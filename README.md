@@ -25,12 +25,13 @@ Code comments are written in Korean.
 
 | Paper item | File |
 |---|---|
-| Detection (Table III), active learning, flower temperature (Table IV) | `results/locked_test_20261125/locked_test_summary.json` |
+| Detection (Tables III and IV), active learning, flower temperature (Table V) | `results/locked_test_20261125/locked_test_summary.json` |
+| Detector families: YOLOv5m, YOLOv8m, YOLO11m, RT-DETR-L (Table III) | `results/comparison_20261126/` |
 | Detection on the validation split, three seeds | `results/replicates_20261125/replicate_summary.json` |
-| Fruit diameter (Table V) | `results/fusion_20261123/ecopom_summary.json` |
+| Fruit diameter (Table VI) | `results/fusion_20261123/ecopom_summary.json` |
 | Sugar grade | `results/fusion_20261123/fusion_jangsu_summary.json` |
-| System scenarios (Table VI) | `results/service_20261125/replay_1.json`, `replay_s8.json`, `consistency.json` |
-| Latency and throughput (Table VII) | `results/service_20261125/loadtest.json` |
+| System scenarios (Table VII) | `results/service_20261125/replay_1.json`, `replay_s8.json`, `consistency.json` |
+| Latency and throughput (Table VIII) | `results/service_20261125/loadtest.json` |
 | Software versions and training settings | `results/environment_20261124/` |
 
 ## Data

@@ -1,0 +1,30 @@
+{
+ "note": "comparison model, protocol 4-6; confidence threshold fixed from validation; test evaluated once",
+ "dataset": "optima",
+ "model": "baseline",
+ "seed": 2,
+ "weights": "runs/optima_baseline_s2/weights/best.pt",
+ "val": {
+  "map50": 0.483,
+  "operating_conf_max_f1": 0.554,
+  "precision": 0.683,
+  "recall": 0.394,
+  "f1": 0.5
+ },
+ "test": {
+  "map50": 0.306,
+  "map50_ci95_group": [
+   0.258,
+   0.567
+  ],
+  "by_class": {
+   "apple_scab": 0.306
+  },
+  "operating_conf_fixed_from_val": 0.554,
+  "precision": 0.6,
+  "recall": 0.269,
+  "f1": 0.371,
+  "groups": 9,
+  "images": 82
+ }
+}
