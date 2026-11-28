@@ -1,10 +1,3 @@
-"""공개자료 재생과 통제 시나리오(S1~S7). 설계는 docs/API_화면_설계.md 4절. 서버에서 실행한다(표준 라이브러리만 사용).
-
-검증 분할 자료만 재생한다. 정확도 평가가 아니라 시스템 동작 확인이다.
-
-실행: python service/replay.py --base http://127.0.0.1:8765 --out ~/apple_p3/service_data/replay_1.json
-      python service/replay.py --compare a.json b.json      (S8 재현 일치)
-"""
 from __future__ import annotations
 
 import argparse
@@ -19,7 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path.home() / "apple_p3"
-N_DETECT = 40  # 자료별 재생 영상 수
+N_DETECT = 40
 VOLATILE = ("event_id", "latency_ms")
 
 
@@ -47,7 +40,6 @@ def norm(resp):
     return {k: v for k, v in resp.items() if k not in VOLATILE}
 
 
-# --------------------------------------------------------------------------- 재생 자료
 def detect_requests():
     out = []
     files = sorted((ROOT / "yolo" / "optima" / "images" / "val").iterdir())[:N_DETECT]
@@ -57,7 +49,6 @@ def detect_requests():
                     "task": "scab", "image_ref": f"yolo/optima/images/val/{p.name}"})
     files = sorted((ROOT / "yolo" / "erwiam_within" / "images" / "val").iterdir())[:N_DETECT]
     for i, p in enumerate(files):
-        # 파일명에는 날짜만 있다. 재생 순서를 초 단위로 붙인다(시뮬레이션 조건).
         day = datetime.strptime(p.name[:8], "%Y%m%d")
         out.append({"request_id": f"det-erwiam-{p.stem}", "source_id": f"erwiam_{p.name[:8]}", "sample_id": p.name,
                     "observed_at": (day + timedelta(hours=10, seconds=10 * i)).isoformat(), "task": "fireblight",
@@ -94,7 +85,7 @@ def sensor_body(weather, flower, t, task, rid):
 
 def sensor_requests(weather, flower):
     out = []
-    t = datetime(2019, 5, 24, 12, 0)  # 검증 기간 안, 입력창 24시간이 모두 검증 기간에 들어가는 시점부터
+    t = datetime(2019, 5, 24, 12, 0)
     while t <= datetime(2019, 5, 30, 20, 0):
         if t in flower:
             for task in ("nowcast", "fc1h", "fc3h"):
@@ -117,15 +108,14 @@ def size_requests():
 
 def leaf_requests():
     rows = [r for r in csv.DictReader(open(ROOT / "splits" / "plantvillage_apple_rgb.csv", encoding="utf-8")) if r["split"] == "val"]
-    rows = rows[:: max(1, len(rows) // N_DETECT)][:N_DETECT]  # 세 클래스가 고루 들어가게 건너뛰며 고른다
-    t0 = datetime(2021, 6, 1, 9, 0)  # 자료에 촬영 시각이 없다. 재생 순서를 분 단위로 붙인다(시뮬레이션 조건).
+    rows = rows[:: max(1, len(rows) // N_DETECT)][:N_DETECT]
+    t0 = datetime(2021, 6, 1, 9, 0)
     return [{"request_id": f"leaf-{i}", "source_id": f"leaf_cam_{i % 4}", "sample_id": Path(r["relative_path"]).name,
              "observed_at": (t0 + timedelta(minutes=i)).isoformat(), "image_ref": f"data/plantvillage_apple/{r['relative_path']}"}
             for i, r in enumerate(rows)]
 
 
 def grade_requests():
-    """겹 0 구성의 검증 과원 과실. 과실 크롭과 그 영상행의 센서 7항목을 함께 보낸다."""
     meta = json.loads((ROOT / "service_models" / "grade_v1" / "meta.json").read_text(encoding="utf-8"))
     files = {}
     for part in ("train", "val"):
@@ -141,7 +131,6 @@ def grade_requests():
 
 
 def adaptation_cycle(c):
-    """S9: 서비스 기능만으로 액티브러닝 실험의 적응 주기를 두 번 밟는다(설계 7-3절)."""
     import shutil
     stage, models = ROOT / "service_models_staging", ROOT / "service_models"
     pool = sorted(p.name for p in (ROOT / "yolo" / "erwiam_within" / "images" / "train").iterdir())
@@ -196,7 +185,6 @@ def adaptation_cycle(c):
     return out
 
 
-# --------------------------------------------------------------------------- 시나리오
 def run(base, out_path):
     c = Client(base)
     health = c.get("/v1/health")
@@ -206,7 +194,6 @@ def run(base, out_path):
     lea, gra = leaf_requests(), grade_requests()
     ok = lambda cond: bool(cond)
 
-    # S1 정상 입력
     t0 = time.perf_counter()
     s1 = []
     for path, reqs in (("/v1/detect", det), ("/v1/sensor/forecast", sen), ("/v1/fruit/size", siz), ("/v1/leaf/classify", lea),
@@ -231,7 +218,6 @@ def run(base, out_path):
         "client_wall_ms_p50": pct(sorted(c.wall), 0.5), "throughput_req_per_s": len(s1) / elapsed, "concurrency": 1}
     report["s1_responses"] = [x["response"] for x in s1]
 
-    # S2 센서 누락
     t = datetime(2019, 5, 27, 14, 0)
     b = sensor_body(weather, flower, t, "fc1h", "s2-missing-hours")
     b["weather"] = [w for w in b["weather"] if w["time"] not in {(t - timedelta(hours=k)).isoformat() for k in (2, 3, 4)}]
@@ -252,7 +238,6 @@ def run(base, out_path):
         "pass": ok(r1["status"] == "not_available" and r1.get("prediction") is None and len(r1["missing"]) == 3
                    and r2["status"] == "degraded" and r3["status"] == "degraded" and r4["status"] == "not_available"
                    and r4.get("diameter_mm") is None)}
-    # 당도 등급: 센서가 전혀 없거나 일부만 있으면 영상 단독으로 답한다
     g = {k: v for k, v in gra[0].items() if k != "sensors"}
     h5, r5 = c.post("/v1/fruit/grade", dict(g, request_id="s2-grade-no-sensor", observed_at="2021-12-01T10:00:00"))
     part = dict(list(gra[0]["sensors"].items())[:4])
@@ -266,7 +251,6 @@ def run(base, out_path):
                                            and r6["status"] == "degraded" and len(r6["missing"]) == 3 and r5["probabilities"] == r6["probabilities"]
                                            and full["status"] == "ok")
 
-    # S3 지연 도착: 최근 3시간의 기상 기록이 3시간 늦게 도착한다
     t = datetime(2019, 5, 28, 12, 0)
     late = sensor_body(weather, flower, t, "nowcast", "s3-before-arrival")
     late["weather"] = [dict(w) for w in late["weather"]]
@@ -278,7 +262,7 @@ def run(base, out_path):
     after["weather"] = [dict(w) for w in after["weather"]]
     delayed = {w["time"] for w in late["weather"][-3:]}
     for w in after["weather"]:
-        if w["time"] in delayed:  # 늦게 온 기록 세 개는 3시간 뒤에는 도착해 있다. 그 뒤의 기록은 제때 온다.
+        if w["time"] in delayed:
             w["available_at"] = (datetime.fromisoformat(w["time"]) + timedelta(hours=3)).isoformat()
     h2, r2 = c.post("/v1/sensor/forecast", after)
     report["scenarios"]["S3"] = {
@@ -288,7 +272,6 @@ def run(base, out_path):
         "pass": ok(r1["status"] == "not_available" and r1.get("inputs_not_available_yet") == 3 and r1.get("prediction") is None
                    and r2["status"] == "ok" and r2.get("inputs_not_available_yet") == 0)}
 
-    # S4 역순 입력
     old = dict(det[0], request_id="s4-older", observed_at=(datetime.fromisoformat(det[0]["observed_at"]) - timedelta(hours=1)).isoformat())
     h1, r1 = c.post("/v1/detect", old)
     last_obs = max(datetime.fromisoformat(d["observed_at"]) for d in det if d["source_id"] == det[0]["source_id"])
@@ -298,7 +281,6 @@ def run(base, out_path):
                                  "older_status": r1["status"],
                                  "pass": ok(r1["flags"]["out_of_order"] is True and r2["flags"]["out_of_order"] is False and h1 == 200)}
 
-    # S5 중복 요청
     before = c.get("/v1/summary")
     alerts_before = len(c.get("/v1/alerts")["alerts"])
     same = 0
@@ -315,7 +297,6 @@ def run(base, out_path):
                                  "pass": ok(same == 20 and before["total"] == after_s["total"]
                                             and before["flags"]["suppressed_alerts"] == after_s["flags"]["suppressed_alerts"])}
 
-    # S6 손상 영상
     good = (ROOT / det[0]["image_ref"]).read_bytes()
     cases = {"not_an_image": base64.b64encode(b"this is not an image at all").decode(),
              "truncated_file": base64.b64encode(good[:2000]).decode(), "bad_base64": "@@@not-base64@@@"}
@@ -329,7 +310,6 @@ def run(base, out_path):
     report["scenarios"]["S6"] = {"cases": res, "next_request": {"http": http, "status": r["status"]},
                                  "pass": ok(all(v["http"] == 422 for v in res.values()) and http == 200 and r["status"] == "ok")}
 
-    # S7 모델 교체
     models = {m["version"]: m for m in c.get("/v1/models")["models"]}
     start = next(m["version"] for m in models.values() if m["task"] == "scab" and m["active"])
     other = next(v for v, m in models.items() if m["task"] == "scab" and not m["active"])
@@ -345,7 +325,6 @@ def run(base, out_path):
                                  "unknown_version_http": bad_http,
                                  "pass": ok(r1["model_version"] == other and r2["model_version"] == start and kept > 0 and bad_http == 400)}
 
-    # S9 현장 적응 주기
     report["scenarios"]["S9"] = adaptation_cycle(c)
 
     final = c.get("/v1/summary")
@@ -365,7 +344,7 @@ def compare(a, b):
     rb = json.loads(Path(b).expanduser().read_text(encoding="utf-8"))["s1_responses"]
     diff = [i for i, (x, y) in enumerate(zip(ra, rb)) if x != y]
     num = 0.0
-    for i in diff:  # 다른 응답에서 수치 차이의 최댓값
+    for i in diff:
         for key in ("prediction", "diameter_mm", "uncertainty"):
             if isinstance(ra[i].get(key), (int, float)) and isinstance(rb[i].get(key), (int, float)):
                 num = max(num, abs(ra[i][key] - rb[i][key]))

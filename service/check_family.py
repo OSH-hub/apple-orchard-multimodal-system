@@ -1,9 +1,3 @@
-"""다른 계열 탐지 모델(RT-DETR)이 등록부를 거쳐 같은 방식으로 추론되는지 본다. 서버 detection 환경에서 실행한다.
-
-실행: CUDA_VISIBLE_DEVICES=<gpu> python service/check_family.py
-임시 등록 폴더에 RT-DETR-L(비교 실험 시드 0) 한 건만 올려 Registry.detect_boxes 의 출력을 모델 직접 호출과 비교한다.
-운영 등록 폴더(service_models)는 건드리지 않는다. 검증 분할 영상만 쓴다.
-"""
 import json
 import shutil
 import sys

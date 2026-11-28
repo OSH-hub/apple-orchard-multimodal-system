@@ -1,13 +1,3 @@
-"""액티브러닝(탐지)의 잠금 시험 평가. 설계는 docs/액티브러닝_설계.md 4절, 평가프로토콜 4-5절.
-
-이미 학습해 둔 마지막 에폭 가중치(runs/al_detection/train/s{seed}_{회차}/weights/last.pt)를 ERWIAM 보조 분할의 시험 204장에서 평가한다.
-새 학습은 없다. 한 번만 돈다.
- - 주 지표 mAP@0.5: 검증 때와 같은 ultralytics val 계산.
- - 정밀도·재현율·F1: 검증 분할에서 F1이 가장 큰 신뢰도를 정해 시험 분할에 그대로 쓴다.
- - 선정 방식 차이의 구간: 촬영 분 묶음 단위 재표집 2,000회(짝지음).
-실행: CUDA_VISIBLE_DEVICES=<gpu> python al_detection_test.py <seed>
-출력: ~/apple_p3/runs/locked_test/al_detection_s{seed}.json
-"""
 import json
 import sys
 from pathlib import Path

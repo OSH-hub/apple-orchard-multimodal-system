@@ -1,12 +1,8 @@
 #!/bin/bash
-# 재생 시나리오를 새 서버·새 DB에서 두 번 돌리고(S1~S7, S9) 두 번의 출력이 같은지 비교한 뒤(S8) 부하 시험(S10)을 한다.
-# GPU 한 장을 서비스가 혼자 쓰는 상태에서 실행한다.
-# 사용: run_replay.sh <gpu 번호> [포트]
 cd ~/apple_p3
 GPU=$1; PORT=${2:-8766}
 PY=~/anaconda3/envs/detection/bin/python
 start() {  # $1 = DB 이름
-  # 적응 계열 r1·r2는 S9가 대기 폴더에서 옮겨 등록한다. 서버를 띄우기 전에는 등록 폴더에 없어야 한다.
   rm -rf service_models/detect_fireblight_al_r1 service_models/detect_fireblight_al_r2
   rm -rf service_data/$1.sqlite service_data/images_$1
   mkdir -p service_data/images_$1

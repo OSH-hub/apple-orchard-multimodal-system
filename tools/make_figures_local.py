@@ -1,7 +1,3 @@
-"""논문의 도표와 구조도를 만든다. 로컬에서 실행: python tools/make_figures_local.py
-입력: results/ 의 결과 파일(수치는 모두 여기서 읽는다), NAS의 ECOPOM 압축 파일(예시 영상 한 장, 읽기만 한다)
-출력: manuscript/figures/*.png (300 dpi)
-"""
 from __future__ import annotations
 
 import io
@@ -25,7 +21,7 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.titlesi
 BLUE, RED, GOLD, TEAL, GREY, PURPLE = "#30638e", "#d1495b", "#edae49", "#00798c", "#8d99ae", "#7b5ea7"
 SOFT = {"blue": "#dbe7f3", "red": "#f8dfe2", "gold": "#fbefd5", "teal": "#d5ecee", "grey": "#eceef2", "purple": "#e8e0f3", "white": "#ffffff"}
 L = lambda f: json.load(open(P / f, encoding="utf-8"))
-W2, W1 = 7.16, 3.5  # IEEE 두 단 / 한 단 너비(인치)
+W2, W1 = 7.16, 3.5
 
 
 def canvas(w, h):
@@ -50,7 +46,6 @@ def save(fig, name):
     print(name)
 
 
-# --------------------------------------------------------------------------- 구조도
 def workflow():
     fig, ax = canvas(W2, 2.9)
     steps = [("1. Data\npreparation", "six datasets;\nlicences,\nchecksums,\nlabel audit", "blue"),
@@ -193,7 +188,6 @@ def rgbd_geometry():
     save(fig, "rgbd_geometry")
 
 
-# --------------------------------------------------------------------------- 자료
 def ecopom_sample():
     z = zipfile.ZipFile(r"RAW_DATA_ROOT\additional_growth\ecopom_growth_10687504\OpenAcces_RGBD_apple_dataset-v1.1.0.zip")
     base = "ECOPOM-OpenAcces_RGBD_apple_dataset-5c61135/dataset/1_0m/HIGH/2022_08_05/P1"
@@ -242,7 +236,6 @@ def splits():
     save(fig, "data_splits")
 
 
-# --------------------------------------------------------------------------- 결과
 def detection_bars(S):
     d = S["detection"]
     rows = [("ERWIAM\n4-class", d["erwiam_within"], "ensemble_all_three", "single_baseline"),
@@ -320,7 +313,7 @@ def diameter(E):
             pred[k] += list(p[k])
     y = np.array(y)
     check = {k: float(np.mean(np.abs(np.array(v) - y))) for k, v in pred.items()}
-    for k in pred:  # 저장된 결과와 같은 값인지
+    for k in pred:
         assert abs(check[k] - E["protocols"]["tree_excluded_2fold"]["models"][k]["diameter_mae_mm"]) < 1e-6, (k, check[k])
     fig, axes = plt.subplots(1, 2, figsize=(W2, 3.0), sharex=True, sharey=True)
     lo, hi = y.min() - 4, y.max() + 4

@@ -1,9 +1,3 @@
-"""논문 그림 가운데 원자료 영상과 서비스 출력이 필요한 것을 만든다. 서버 detection 환경에서 실행한다.
-
-학습·검증 분할의 영상만 쓴다(시험 분할은 읽지 않는다). 예측은 떠 있는 서비스(기본 8765)에 요청해 받는다.
-실행: python tools/make_figures_server.py [--base http://127.0.0.1:8765]
-출력: ~/apple_p3/figures/*.png (300 dpi)
-"""
 from __future__ import annotations
 
 import argparse
@@ -54,7 +48,6 @@ def show(ax, img, title=None):
 
 
 def square(ax, img):
-    """가운데 정사각형만 보이게 한다. 상자 좌표는 바뀌지 않는다."""
     w, h = img.size
     m = min(w, h)
     ax.set_xlim((w - m) / 2, (w + m) / 2)
@@ -72,7 +65,6 @@ def box(ax, x, y, w, h, color, lw=1.0, ls="-"):
 
 
 def most_boxes(ds, part, n, want=None):
-    """정답 상자가 적당히 있는 영상 n장(이름 순으로 고정)."""
     items = []
     for p in sorted((ROOT / "yolo" / ds / "images" / part).iterdir()):
         lab = (ROOT / "yolo" / ds / "labels" / part / (p.stem + ".txt")).read_text().splitlines()
@@ -135,7 +127,6 @@ def fig_leaf_grade_data():
 
 
 def fig_sensor_data(weather, flower):
-    """검증 기간 5일의 기상과 꽃 온도 원자료."""
     t0, t1 = datetime(2019, 5, 24), datetime(2019, 5, 29)
     wt = sorted(t for t in weather if t0 <= t < t1)
     ft = sorted(t for t in flower if t0 <= t < t1)
@@ -158,7 +149,6 @@ def fig_sensor_data(weather, flower):
 
 
 def fig_detection_output(c):
-    """서비스가 낸 탐지 결과(검증 영상). 실선 = 경보 기준 이상 예측, 점선 = 정답."""
     fig, axes = grid23(4.45)
     jobs = [("scab", "optima", "optima", {0: "apple_scab"}, most_boxes("optima", "val", 3)),
             ("fireblight", "erwiam_within", "erwiam_within_merged", {0: "FLOWER", 1: "SYMPTOM"}, most_boxes("erwiam_within", "val", 3))]
@@ -191,7 +181,6 @@ def fig_detection_output(c):
 
 
 def fig_flower_series(c, weather, flower):
-    """검증 기간에 서비스가 낸 꽃 온도 추정·예측과 실측."""
     t = datetime(2019, 5, 24, 12, 0)
     obs_t, series = [], {"nowcast": [], "fc1h": [], "fc3h": []}
     while t <= datetime(2019, 5, 30, 20, 0):

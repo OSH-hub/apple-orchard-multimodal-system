@@ -1,13 +1,3 @@
-"""YOLO 기준 모델 학습. 서버에서 실행한다.
-
-설정은 학습 전에 고정했다(아래 CONFIG). 가중치 선택은 검증 분할만 쓴다.
-시험 분할은 이 스크립트에서 평가하지 않는다.
-
-실행: python train_yolo.py <optima|erwiam_primary|erwiam_within> <gpu 번호> [seed] [tag] [설정 JSON]
-  tag와 설정 JSON을 주면 기준 설정(CONFIG)의 일부를 바꾼 개선 실험으로 돈다. 예:
-  python train_yolo.py optima 1 0 x '{"weights": "yolov8x.pt"}'
-  개선 실험도 검증 분할로만 고른다.
-"""
 from __future__ import annotations
 
 import json
@@ -21,14 +11,13 @@ ROOT = Path.home() / "apple_p3"
 
 
 def YOLO(path):
-    """가중치 이름이 rtdetr 로 시작하면 RT-DETR 로 읽는다(비교 실험, 평가프로토콜 4-6절). 학습된 실행 폴더의 가중치는 실행 이름으로 가린다."""
     p = Path(path)
     return RTDETR(str(p)) if p.name.startswith("rtdetr") or "_rtdetr_" in p.parent.parent.name else _YOLO(str(p))
 CONFIG = {
-    "weights": "yolov8m.pt",   # COCO 사전학습 가중치
-    "imgsz": 1280,             # ERWIAM 1280x1280, OPTIMA 1600x1200
+    "weights": "yolov8m.pt",
+    "imgsz": 1280,
     "epochs": 100,
-    "patience": 30,            # 검증 지표가 30 에폭 동안 나아지지 않으면 멈춤
+    "patience": 30,
     "batch": 8,
     "workers": 8,
     "optimizer": "auto",

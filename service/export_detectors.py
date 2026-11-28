@@ -1,10 +1,3 @@
-"""서비스용 탐지 모델을 내보낸다. 서버 detection 환경에서 실행한다.
-
-검증 분할에서 F1이 최대가 되는 신뢰도를 구해 경보 임계값으로 모델과 함께 저장한다. 시험 분할은 쓰지 않는다.
-
-실행: python service/export_detectors.py <gpu 번호>
-출력: ~/apple_p3/service_models/detect_{task}_{version}/weights.pt, meta.json
-"""
 from __future__ import annotations
 
 import hashlib
@@ -18,7 +11,6 @@ from ultralytics import YOLO
 
 ROOT = Path.home() / "apple_p3"
 OUT = ROOT / "service_models"
-# (과제, 버전, 학습 실행, 자료 폴더, 설명)
 MODELS = [
     ("scab", "v1", "optima_baseline_s0", "optima", "yolov8m 기준 설정"),
     ("scab", "v2", "optima_aug_s0", "optima", "yolov8m 강한 증강(검증 mAP가 더 높음)"),
@@ -37,7 +29,7 @@ def main() -> int:
         v = YOLO(str(out / "weights.pt")).val(data=str(ROOT / "yolo" / ds / "data.yaml"), split="val", imgsz=cfg["imgsz"],
                                               batch=cfg["batch"], device=gpu, plots=False,
                                               project=str(ROOT / "runs" / "service_export"), name=f"{task}_{version}", exist_ok=True)
-        f1 = np.asarray(v.box.f1_curve)  # 클래스 x 신뢰도 격자
+        f1 = np.asarray(v.box.f1_curve)
         px = np.asarray(v.box.px)
         conf = float(px[f1.mean(0).argmax()])
         meta = {"task": task, "version": f"detect_{task}_{version}", "note": note, "source_run": run, "imgsz": cfg["imgsz"],

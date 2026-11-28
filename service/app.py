@@ -1,10 +1,3 @@
-"""P3 통합 API 서버. 설계는 docs/API_화면_설계.md.
-
-파이썬 표준 라이브러리의 HTTP 서버와 SQLite만 쓴다(서버에 패키지를 설치하지 않는다).
-추론은 torch·ultralytics(서버 detection 환경)를 쓴다.
-
-실행: python service/app.py --port 8765 --db ~/apple_p3/service_data/run.sqlite --device 0
-"""
 from __future__ import annotations
 
 import argparse
@@ -29,7 +22,7 @@ MODELS = ROOT / "service_models"
 STATIC = Path(__file__).resolve().parent / "static"
 ALLOWED_IMAGE_ROOTS = [ROOT / "yolo", ROOT / "data"]
 SUPPRESS_HOURS = 24
-LIST_CONF = 0.1  # 응답에 싣는 상자의 최소 신뢰도(불확실성 정의와 같다)
+LIST_CONF = 0.1
 DETECT_TASKS = ("scab", "fireblight")
 TASKS = ("scab", "fireblight", "leaf", "grade", "sensor", "size")
 
@@ -43,7 +36,6 @@ def iou_matrix(a, b):
 
 
 def fuse(boxes, scores, n_models, thr):
-    """상자 가중 평균. training/eval_ensemble.py 의 fuse 와 같은 식이다(시험에서 평가한 묶음 방법)."""
     fused, members = [], []
     for i in np.argsort(-scores):
         b, s = boxes[i], scores[i]
@@ -82,30 +74,25 @@ def parse_time(value, name):
         raise ApiError(400, "bad_time", f"{name} 를 시각으로 읽을 수 없다: {value}")
 
 
-# --------------------------------------------------------------------------- 모델
 class Registry:
-    """service_models 폴더의 모델을 읽고 과제별 활성 버전을 관리한다."""
-
     def __init__(self, device):
         self.device = device
-        self.lock = threading.Lock()  # GPU 추론은 한 번에 하나씩
+        self.lock = threading.Lock()
         self.meta, self.loaded, self.active, self.selftest = {}, {}, {}, {}
         self.reload()
 
     def reload(self):
-        """service_models 폴더를 다시 읽는다. 새 버전을 목록에 더할 뿐이고 사용 중인 버전은 바꾸지 않는다."""
         added = []
         for p in sorted(MODELS.glob("*/meta.json")):
             m = json.loads(p.read_text(encoding="utf-8"))
             m["dir"] = str(p.parent)
-            m.setdefault("task", m["version"].split("_")[0])  # sensor_v1, size_v1
+            m.setdefault("task", m["version"].split("_")[0])
             if m["version"] not in self.meta:
                 added.append(m["version"])
             self.meta[m["version"]] = m
         for task in TASKS:
             vs = self.versions(task)
             if task not in self.active and vs:
-                # 기본 활성 버전: 내보낼 때 기본으로 표시한 것, 없으면 검증 mAP가 가장 높은 것
                 flagged = [v for v in vs if self.meta[v].get("default")]
                 self.active[task] = flagged[0] if flagged else max(vs, key=lambda v: self.meta[v].get("val", {}).get("map50", 0))
         return added
@@ -116,13 +103,11 @@ class Registry:
     def detector(self, version, file="weights.pt"):
         if (version, file) not in self.loaded:
             from ultralytics import RTDETR, YOLO
-            # 모델 계열은 meta.json 의 family 로 구분한다(없으면 YOLO). 계열이 달라도 같은 경로·같은 응답 형식으로 서비스한다.
             cls = RTDETR if self.meta[version].get("family") == "rtdetr" else YOLO
             self.loaded[version, file] = cls(str(Path(self.meta[version]["dir"]) / file))
         return self.loaded[version, file]
 
     def detect_boxes(self, version, img):
-        """(상자 xyxy, 신뢰도, 클래스 번호). 묶음 버전은 구성 모델의 예측을 클래스별로 합친다."""
         m = self.meta[version]
         raw = lambda r: (r.boxes.xyxy.cpu().numpy().astype(float), r.boxes.conf.cpu().numpy().astype(float),
                          r.boxes.cls.cpu().numpy().astype(int))
@@ -199,7 +184,6 @@ class Registry:
 
 
 def sensor_predict(reg, version, task, observed_at, weather, flower):
-    """기상 24시간(+꽃 온도 이력)으로 꽃 온도를 추정·예측한다. 학습 때와 같은 방식으로 입력을 만든다."""
     import torch
     m = reg.meta[version]
     t = m["tasks"].get(task)
@@ -261,7 +245,6 @@ def size_predict(meta, w, h, z=None, distance=None):
     return None, None
 
 
-# --------------------------------------------------------------------------- 저장소
 class Store:
     def __init__(self, path):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -291,7 +274,6 @@ class Store:
         self.q("insert into counters(name, value) values(?, ?) on conflict(name) do update set value = value + ?", (name, by, by))
 
 
-# --------------------------------------------------------------------------- 서비스
 class Service:
     def __init__(self, db, device, image_dir):
         self.reg = Registry(device)
@@ -301,7 +283,6 @@ class Service:
         self.started = datetime.now().isoformat(timespec="seconds")
         self.run_selftest()
 
-    # ---- 시작할 때: 내보낸 모델이 내보낼 때와 같은 값을 내는지 확인
     def run_selftest(self):
         out = {}
         sm = self.reg.meta["sensor_v1"]
@@ -317,11 +298,11 @@ class Service:
         d = [abs(size_predict(zm, c["w"], c["h"], c["z"])[0] - c["expected"]) for c in zm["selftest"]]
         out["size_v1"] = {"cases": len(d), "max_abs_diff": max(d), "pass": max(d) < 1e-6}
         from PIL import Image
-        for v in self.reg.versions("leaf"):  # 내보낼 때의 검증 표본 확률과 비교
+        for v in self.reg.versions("leaf"):
             d = [float(np.abs(self.leaf_probs(v, Image.open(ROOT / c["file"]).convert("RGB")) - np.array(c["expected"])).max())
                  for c in self.reg.meta[v]["selftest"]]
             out[v] = {"cases": len(d), "max_abs_diff": max(d), "pass": max(d) < 2e-2}
-        for v in self.reg.versions("grade"):  # 기대값은 저장된 특징(묶음 추론, float16)으로 계산한 확률
+        for v in self.reg.versions("grade"):
             d = []
             for c in self.reg.meta[v]["selftest"]:
                 img = Image.open(ROOT / c["image_ref"]).convert("RGB")
@@ -333,14 +314,13 @@ class Service:
     def leaf_probs(self, version, img):
         import torch
         m = self.reg.meta[version]
-        x = np.asarray(img.resize((m["size"], m["size"]), 2), dtype=np.float32) / 255.0  # 2 = 쌍선형(학습 때의 Resize 기본값)
+        x = np.asarray(img.resize((m["size"], m["size"]), 2), dtype=np.float32) / 255.0
         x = torch.from_numpy(((x - np.array(m["mean"], dtype=np.float32)) / np.array(m["std"], dtype=np.float32)).transpose(2, 0, 1))[None]
         dev = self.reg.torch_device()
         with self.reg.lock, torch.no_grad(), torch.autocast(dev.type):
             return torch.softmax(self.reg.leaf(version)(x.to(dev)).float(), 1).cpu().numpy()[0].astype(np.float64)
 
     def grade_probs(self, version, img, sensors):
-        """(확률, 방식). 센서 7항목이 모두 있으면 후기 융합, 아니면 영상 단독."""
         import torch
         m = self.reg.meta[version]
         g = self.reg.grade(version)
@@ -356,7 +336,6 @@ class Service:
         ps = softmax(((s - w["zs_mean"]) / w["zs_scale"]) @ w["sen_coef"].T + w["sen_intercept"])
         return softmax(np.log(pi + 1e-9) + m["late_w"] * np.log(ps + 1e-9)), "late_fusion"
 
-    # ---- 공통 처리
     def common(self, endpoint, body):
         for k in ("request_id", "source_id", "observed_at"):
             if not body.get(k):
@@ -387,7 +366,7 @@ class Service:
             http = 200
         except ApiError as e:
             http, resp = e.http, {"status": "error", "error": {"code": e.code, "message": e.message}}
-        except Exception as e:  # 예상하지 못한 오류도 서버를 멈추지 않는다
+        except Exception as e:
             http, resp = 500, {"status": "error", "error": {"code": "internal", "message": f"{type(e).__name__}: {e}"}}
         resp.update({"event_id": event_id, "request_id": rid, "source_id": body.get("source_id"),
                      "sample_id": body.get("sample_id"), "observed_at": body.get("observed_at"),
@@ -400,7 +379,7 @@ class Service:
                          (event_id, datetime.now().isoformat(timespec="milliseconds"), endpoint, rid or event_id,
                           body.get("source_id"), body.get("sample_id"), body.get("observed_at"), resp["status"], http, latency,
                           version, json.dumps(resp["flags"]), image_ref, json.dumps(resp, ensure_ascii=False)))
-        except sqlite3.IntegrityError:  # 같은 request_id가 동시에 들어온 경우
+        except sqlite3.IntegrityError:
             old = self.store.q("select response, http from events where endpoint=? and request_id=?", (endpoint, rid))
             resp = json.loads(old[0][0])
             resp["flags"] = {**resp.get("flags", {}), "duplicate": True}
@@ -410,9 +389,7 @@ class Service:
                          (endpoint, body["source_id"], observed.isoformat()))
         return http, resp
 
-    # ---- 탐지
     def read_image(self, body, event_id, upright=False):
-        """upright: 촬영 방향 정보(EXIF)대로 영상을 돌린다. 탐지 모델은 방향을 적용한 영상으로 학습·평가했다."""
         from PIL import Image, ImageOps
         if body.get("image_b64"):
             try:
@@ -422,7 +399,6 @@ class Service:
             ref = self.image_dir / f"{event_id}.img"
             ref.write_bytes(raw)
         elif body.get("image_ref"):
-            # 링크를 풀기 전의 경로가 허용 폴더 안인지 본다(".."은 먼저 정리한다)
             logical = Path(os.path.normpath(ROOT / str(body["image_ref"])))
             ref = logical.resolve()
             if not any(str(logical).startswith(str(r) + os.sep) for r in ALLOWED_IMAGE_ROOTS) or not ref.is_file():
@@ -466,7 +442,6 @@ class Service:
                           "model_kind": f"{len(meta['members'])}개 모델 묶음" if meta.get("kind") == "ensemble" else "단일 모델"}}
         return resp, str(ref)
 
-    # ---- 잎 병해 분류
     def leaf(self, body, observed, flags, event_id):
         img, ref = self.read_image(body, event_id)
         version = self.reg.active["leaf"]
@@ -487,7 +462,6 @@ class Service:
                           "uncertainty": "예측 확률의 엔트로피", "trained_on": meta["trained_on"],
                           "labelled_images": meta["adaptation"]["labelled_images"]}}, str(ref)
 
-    # ---- 당도 등급(영상·센서)
     def grade(self, body, observed, flags, event_id):
         img, ref = self.read_image(body, event_id)
         version = self.reg.active["grade"]
@@ -527,7 +501,6 @@ class Service:
                 out.append({"class": cls, "confidence": conf, "new": True, "alert_id": aid})
         return out
 
-    # ---- 꽃 온도
     def sensor(self, body, observed, flags, event_id):
         task = body.get("task", "nowcast")
         version = self.reg.active["sensor"]
@@ -566,7 +539,6 @@ class Service:
                 "expected_error": {"mae_on_validation": round(t["val_mae"], 3), "unit": "degC"},
                 "missing": info["null_fields"]}, None
 
-    # ---- 과실 직경
     def size(self, body, observed, flags, event_id):
         bbox = body.get("bbox")
         if not (isinstance(bbox, list) and len(bbox) == 4):
@@ -604,7 +576,6 @@ class Service:
                 "reason": "영상·센서·개체별 발병일이 연결된 공개자료가 없어 3~7일 병해 예측 모델을 검증하지 못했다. 값을 내지 않는다.",
                 "basis": {"kind": "3~7일 병해 예측", "requested_horizon_days": body.get("horizon_days", 7)}}, None
 
-    # ---- 조회
     def summary(self):
         s = self.store
         ev = lambda where, n: [json.loads(r[0]) for r in s.q(f"select response from events where {where} order by received_at desc limit {n}")]
@@ -618,7 +589,6 @@ class Service:
             "total": s.q("select count(*) from events")[0][0],
             "ok_rate": (s.q("select count(*) from events where http=200")[0][0] / max(s.q("select count(*) from events")[0][0], 1)),
             "latency_ms": {"p50": float(np.percentile(lat, 50)) if lat else None, "p95": float(np.percentile(lat, 95)) if lat else None},
-            # 지연 도착: 요청 자체가 늦게 온 경우 + 요청에 실린 센서 기록 일부가 아직 도착하지 않은 경우
             "flags": {"out_of_order": flag_count("out_of_order"),
                       "late": s.q("select count(*) from events where (flags like '%\"late_seconds\": %' and flags not like '%\"late_seconds\": 0.0%') "
                                   "or (response like '%\"inputs_not_available_yet\": %' and response not like '%\"inputs_not_available_yet\": 0,%')")[0][0],
@@ -634,10 +604,6 @@ class Service:
         }
 
     def candidates(self, n, task=None, version=None, with_empty=False, skip=()):
-        """불확실성이 높은 순의 재학습 후보. 과제마다 불확실성의 정의가 다르므로(탐지: 1 − 신뢰도 평균, 잎: 엔트로피) 과제별로 본다.
-
-        with_empty: 상자가 하나도 없는 영상(불확실성 1.0)도 넣는다. 액티브러닝 실험의 선정 규칙과 같다.
-        """
         rows = self.store.q("select response from events where endpoint in ('detect','leaf') and http=200")
         items = []
         for r in (json.loads(x[0]) for x in rows):
@@ -649,7 +615,7 @@ class Service:
                 continue
             items.append({"event_id": r["event_id"], "source_id": r["source_id"], "sample_id": r["sample_id"], "task": r["task"],
                           "uncertainty": r["uncertainty"], "n_boxes": r.get("n_boxes"), "model_version": r["model_version"]})
-        best = {}  # 같은 표본이 여러 번 들어왔으면 하나만 남긴다. 동점은 표본 이름 순
+        best = {}
         for r in sorted(items, key=lambda r: (-r["uncertainty"], str(r["sample_id"] or r["event_id"]))):
             best.setdefault((r["task"], r["sample_id"] or r["event_id"]), r)
         return list(best.values())[:n]
@@ -662,7 +628,6 @@ class Service:
         return [r for r in rows if not task or r["task"] == task]
 
     def make_batch(self, body):
-        """사용 중인 버전이 처리한 영상에서 라벨 작업 묶음을 만든다(설계 7-2절)."""
         task = body.get("task")
         if task not in DETECT_TASKS + ("leaf",):
             raise ApiError(400, "bad_task", "task 는 scab, fireblight, leaf 중 하나여야 한다")
@@ -693,7 +658,6 @@ class Service:
         return {"status": "ok", "batch_id": body["batch_id"], "trained_version": version}
 
     def adaptation(self):
-        """계열별 회차·라벨 수·검증 성능과 라벨 작업 묶음 기록."""
         lines = {}
         for v, m in self.reg.meta.items():
             a = m.get("adaptation")
@@ -729,7 +693,6 @@ class Service:
         return {"status": "ok", "added": added, "versions": len(self.reg.meta)}
 
 
-# --------------------------------------------------------------------------- HTTP
 def make_handler(svc):
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -817,8 +780,6 @@ def main() -> int:
     ap.add_argument("--device", default="0")
     ap.add_argument("--images", default="", help="올라온 영상을 둘 폴더(기본: DB 옆의 images)")
     a = ap.parse_args()
-    # torch 와 ultralytics 가 GPU 번호를 서로 다르게 해석하지 않도록, 쓸 GPU 한 장만 보이게 한 뒤 0번으로 쓴다.
-    # (torch 를 불러오기 전에 정해야 한다. 이 파일은 torch 를 함수 안에서만 불러온다.)
     if a.device != "cpu":
         os.environ["CUDA_VISIBLE_DEVICES"] = str(int(a.device))
     device = "cpu" if a.device == "cpu" else 0

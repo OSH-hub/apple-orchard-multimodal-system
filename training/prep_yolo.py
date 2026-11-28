@@ -1,10 +1,3 @@
-"""고정 분할(splits/*.csv)로 YOLO 학습용 폴더를 만든다. 서버에서 실행한다.
-
-입력: ~/apple_p3/data (원자료 사본), ~/apple_p3/splits (고정 분할 CSV)
-출력: ~/apple_p3/yolo/{optima, erwiam_primary, erwiam_within}/{images,labels}/{train,val,test} 와 data.yaml
-
-원본 라벨은 고치지 않는다. 영상 밖으로 나간 상자 1개만 파생 라벨에서 영상 경계로 자른다(split_lock.json label_rules).
-"""
 from __future__ import annotations
 
 import csv
@@ -23,7 +16,6 @@ def sha(path: Path) -> str:
 
 
 def clip_label(text: str) -> tuple[str, int]:
-    """YOLO 라벨 줄을 영상 경계로 자른다. 바뀐 줄 수를 함께 돌려준다."""
     out, changed = [], 0
     for line in text.splitlines():
         p = line.split()
@@ -32,7 +24,6 @@ def clip_label(text: str) -> tuple[str, int]:
         c, cx, cy, w, h = p[0], *map(float, p[1:])
         x1, y1, x2, y2 = cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2
         nx1, ny1, nx2, ny2 = max(0.0, x1), max(0.0, y1), min(1.0, x2), min(1.0, y2)
-        # 소수 여섯째 자리 반올림으로 생긴 1e-4 이하의 초과는 원본 그대로 둔다
         if max(nx1 - x1, ny1 - y1, x2 - nx2, y2 - ny2) > 1e-4:
             changed += 1
             line = f"{c} {(nx1 + nx2) / 2:.6f} {(ny1 + ny2) / 2:.6f} {nx2 - nx1:.6f} {ny2 - ny1:.6f}"
@@ -41,7 +32,6 @@ def clip_label(text: str) -> tuple[str, int]:
 
 
 def build(name: str, items: list[tuple[Path, str, str, str]], names: list[str]) -> dict:
-    """items: (영상 경로, 라벨 텍스트, 분할, 기대 SHA-256)"""
     base = OUT / name
     if base.exists():
         shutil.rmtree(base)
@@ -91,7 +81,6 @@ def erwiam() -> dict:
             label, changed = clip_label(raw)
             if changed and col == "split":
                 clipped.append({"image": img.name, "lines": changed})
-            # 목록의 bbox_count는 영상 밖 상자를 세지 않았다. 잘라 넣은 줄만큼 더한다.
             assert len(label.splitlines()) == int(r["bbox_count"]) + changed, r["image"]
             items.append((img, label, r[col], r["image_sha256"]))
         out[name] = build(name, items, ["FLOWER", "SHOOT_", "MAYBE_", "LEAF__"])

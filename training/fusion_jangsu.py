@@ -1,8 +1,3 @@
-"""장수 영상·센서 융합 비교. 설계는 docs/융합비교_설계.md (실행 전 고정). 서버 ts 환경에서 실행한다.
-
-실행: python fusion_jangsu.py
-출력: ~/apple_p3/runs/fusion_jangsu/summary.json, predictions_{farm,random}.csv
-"""
 from __future__ import annotations
 
 import csv
@@ -37,7 +32,6 @@ def mf1(y, p):
 
 
 def fit_lr(xtr, ytr, xva, yva):
-    """검증 macro-F1이 가장 높은 C의 로지스틱 회귀."""
     best = None
     for c in C_GRID:
         m = LogisticRegression(C=c, max_iter=500).fit(xtr, ytr)
@@ -77,7 +71,7 @@ def run_protocol(name, fold, emb, sens, doy, y, farm):
 
         pi_va, ps_va = m_img.predict_proba(zi.transform(img(va))), m_sen.predict_proba(sen(va))
         late = lambda pi, ps, w: np.log(pi + 1e-9) + w * np.log(ps + 1e-9)
-        w = max(W_GRID, key=lambda w: (mf1(y[va], late(pi_va, ps_va, w)), -w))  # 동점이면 작은 w
+        w = max(W_GRID, key=lambda w: (mf1(y[va], late(pi_va, ps_va, w)), -w))
         info["late_w"] = w
         info["val_macro_f1"] = {"image": mf1(y[va], pi_va), "sensor": mf1(y[va], ps_va),
                                 "late": mf1(y[va], late(pi_va, ps_va, w)),
@@ -97,7 +91,6 @@ def run_protocol(name, fold, emb, sens, doy, y, farm):
     hard = {m: pred[m].argmax(1) for m in MODELS}
     res = {m: {"macro_f1": f1_score(y, hard[m], average="macro"), "accuracy": accuracy_score(y, hard[m]),
                "f1_by_grade": dict(zip(GRADES, f1_score(y, hard[m], average=None, labels=[0, 1, 2]).tolist()))} for m in MODELS}
-    # 과원 단위 재표집
     farms = sorted(set(farm))
     idx = {f: np.where(farm == f)[0] for f in farms}
     rng = np.random.default_rng(0)
@@ -109,7 +102,6 @@ def run_protocol(name, fold, emb, sens, doy, y, farm):
     boots = {m: np.array(v) for m, v in boots.items()}
     for m in MODELS:
         res[m]["macro_f1_ci95"] = np.percentile(boots[m], [2.5, 97.5]).tolist()
-    # 최고 단일 입력: 검증 macro-F1 평균이 높은 쪽(시험 결과로 고르지 않는다)
     v_img = np.mean([c["val_macro_f1"]["image"] for c in chosen])
     v_sen = np.mean([c["val_macro_f1"]["sensor"] for c in chosen])
     single = "image" if v_img >= v_sen else "sensor"
@@ -140,7 +132,6 @@ def main() -> int:
     report = {"design": "docs/융합비교_설계.md", "n_fruits": len(meta), "farms": len(set(farm)), "farm_dates": len(keys),
               "grade_counts": {g: int((y == i).sum()) for i, g in enumerate(GRADES)}, "protocols": {}}
     for name, fold in folds.items():
-        # 시험 과실과 같은 과원·날짜의 과실이 학습에 있는 비율
         shared = []
         fd = np.array([f"{r['pos']}|{r['date']}" for r in meta])
         for k in range(5):

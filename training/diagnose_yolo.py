@@ -1,15 +1,3 @@
-"""탐지 기준 모델의 오류 진단(검증 분할과 학습 분할 표본만 사용, 시험 분할은 읽지 않는다).
-
-서버 detection 환경에서 실행한다: python diagnose_yolo.py <gpu 번호>
-출력: ~/apple_p3/runs/diagnosis/yolo_diagnosis.json, runs/diagnosis/sheets/*.jpg
-
-보는 것
- 1. 학습 분할 표본과 검증 분할의 mAP 차이(과적합인지, 학습 자료에서도 못 맞히는지)
- 2. IoU 기준 0.5/0.3/0.1, 클래스 무시 mAP(위치 문제인지 클래스 문제인지)
- 3. 놓친 정답과 틀린 예측의 유형 분류
- 4. 정답 상자 크기별 재현율
- 5. 클래스 혼동표
-"""
 from __future__ import annotations
 
 import hashlib
@@ -28,7 +16,7 @@ RUNS = {"optima": "optima_baseline_s0", "erwiam_primary": "erwiam_primary_baseli
         "erwiam_within": "erwiam_within_baseline_s0"}
 NAMES = {"optima": ["apple_scab"], "erwiam_primary": ["FLOWER", "SHOOT_", "MAYBE_", "LEAF__"],
          "erwiam_within": ["FLOWER", "SHOOT_", "MAYBE_", "LEAF__"]}
-BINS = [0, 16, 32, 64, 128, 1e9]  # 1280 입력 기준 상자 한 변(넓이 제곱근) 화소
+BINS = [0, 16, 32, 64, 128, 1e9]
 
 
 def iou_matrix(a, b):
@@ -66,7 +54,6 @@ def predict(model, ds, part, imgs, gpu):
 
 
 def match(rec, thr, agnostic=False, min_conf=0.0):
-    """신뢰도 순으로 예측을 정답에 하나씩 붙인다. 반환: 예측별 붙은 정답 번호(-1은 없음)."""
     keep = np.where(rec["ps"] >= min_conf)[0]
     order = keep[np.argsort(-rec["ps"][keep])]
     ious = iou_matrix(rec["pb"], rec["gt"])
@@ -84,7 +71,6 @@ def match(rec, thr, agnostic=False, min_conf=0.0):
 
 
 def average_precision(recs, thr, classes, agnostic=False, drop=()):
-    """클래스별 AP(101점 보간). drop에 든 클래스는 정답과 예측에서 모두 뺀다."""
     aps = {}
     groups = [None] if agnostic else [c for c in classes if c not in drop]
     for c in groups:
@@ -112,7 +98,6 @@ def average_precision(recs, thr, classes, agnostic=False, drop=()):
 
 
 def operating_conf(recs):
-    """전체 상자 기준 F1이 가장 큰 신뢰도."""
     tp, sc, n = [], [], 0
     for rec in recs:
         a = match(rec, 0.5)
@@ -129,7 +114,7 @@ def errors(recs, conf, names):
     nc = len(names)
     miss = {"matched": 0, "found_but_low_confidence": 0, "wrong_class": 0, "partial_overlap": 0, "nothing_near": 0}
     fp = {"matched": 0, "wrong_class": 0, "duplicate": 0, "partial_overlap": 0, "background": 0}
-    conf_mat = np.zeros((nc, nc + 1), dtype=int)  # 행=정답, 열=가장 많이 겹친 예측의 클래스, 마지막 열=없음
+    conf_mat = np.zeros((nc, nc + 1), dtype=int)
     size = {"n": np.zeros(len(BINS) - 1, int), "hit": np.zeros(len(BINS) - 1, int), "ceiling": np.zeros(len(BINS) - 1, int)}
     by_class_miss = {n: dict.fromkeys(miss, 0) for n in names}
     for rec in recs:
@@ -183,7 +168,6 @@ def errors(recs, conf, names):
 
 
 def sheets(ds, recs, conf, names):
-    """정답(초록)과 예측(빨강: 기준 신뢰도 이상)을 그려 눈으로 볼 영상 몇 장을 남긴다. 정답 수가 많은 순으로 고른다."""
     d = OUT / "sheets"
     d.mkdir(parents=True, exist_ok=True)
     pick = sorted(recs, key=lambda r: (-len(r["gt"]), r["path"].name))[:2] + sorted(recs, key=lambda r: r["path"].name)[:2]

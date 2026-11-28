@@ -1,10 +1,3 @@
-"""P3 그룹 분할 고정 (docs/평가프로토콜.md 4절).
-
-원자료와 기존 감사 기록은 읽기만 한다. 결과는 splits/ 아래 CSV와 split_lock.json에 쓴다.
-같은 입력이면 같은 결과가 나온다(난수 대신 SHA-256 순서를 쓴다).
-
-실행: python tools/build_splits.py
-"""
 from __future__ import annotations
 
 import collections as C
@@ -22,7 +15,7 @@ NAS = Path(r"RAW_DATA_ROOT")
 JANGSU_MANIFEST = PROJECT.parent / "data" / "splits" / "manifest.csv"
 OUT = PROJECT / "splits"
 SEED = "P3-split-lock-20261123"
-TARGET = (0.70, 0.85)  # 누적 비율: 학습 < 0.70 <= 검증 < 0.85 <= 시험
+TARGET = (0.70, 0.85)
 
 
 def sha_file(path: Path) -> str:
@@ -38,7 +31,6 @@ def hkey(text: str) -> str:
 
 
 def assign_ordered(groups: list[tuple[str, int]]) -> dict[str, str]:
-    """순서가 정해진 (그룹, 크기) 목록을 누적 중간점 기준으로 학습/검증/시험에 배정."""
     total = sum(n for _, n in groups)
     out, before = {}, 0
     for gid, n in groups:
@@ -90,7 +82,6 @@ def counts(rows: list[dict], split_col: str = "split") -> dict:
     return dict(sorted(C.Counter(r[split_col] for r in rows).items()))
 
 
-# --------------------------------------------------------------------------- OPTIMA
 def optima() -> dict:
     src = NAS / "optima" / "rgb_pair_inventory.csv"
     inv = list(csv.DictReader(open(src, encoding="utf-8-sig")))
@@ -116,7 +107,6 @@ def optima() -> dict:
     boxes = C.Counter()
     for r in rows:
         boxes[r["split"]] += int(r["label_boxes"])
-    # 분할 경계에서 인접 묶음 사이의 최소 시간 간격(초)
     edge = min((b["t"] - a["t"]).total_seconds() for a, b in zip(inv, inv[1:])
                if assign[a["burst"]] != assign[b["burst"]] and a["t"].date() == b["t"].date())
     return {
@@ -134,7 +124,6 @@ def optima() -> dict:
     }
 
 
-# --------------------------------------------------------------------------- ERWIAM
 ERWIAM_VISIT = {
     "20210526_KGH": "V1_20210526-27_KGH", "20210527_KGH": "V1_20210526-27_KGH",
     "20210609_QLB": "V2_20210609_QLB", "20210701_KGH": "V3_20210701_KGH",
@@ -155,10 +144,7 @@ def erwiam() -> dict:
     inv = json.load(open(src, encoding="utf-8"))
     big = [r for r in inv if ERWIAM_VISIT[r["date_site_group"]] == "V5_20220622_KGH"]
     assert all(r.get("capture_minute_group") for r in big)
-    # 묶음 이름 예: 20220622_1135_KGH_Canon_EOS_90D → 촬영 분(HHMM)으로 묶는다(기기와 무관하게 같은 분은 한 묶음)
     minute = {r["image"]: "V5_" + r["capture_minute_group"].split("_")[1] for r in big}
-    # 방문 내 보조 분할: EXIF 시각순으로 놓고 60초를 넘는 촬영 공백 가운데
-    # 누적 영상 비율이 0.70, 0.85에 가장 가까운 두 곳을 경계로 쓴다.
     def exif(r):
         return dt.datetime.strptime(r["capture_metadata"][0]["DateTimeOriginal"], "%Y:%m:%d_%H:%M:%S")
     big.sort(key=lambda r: (exif(r), r["image"]))
@@ -222,7 +208,6 @@ def erwiam() -> dict:
     }
 
 
-# --------------------------------------------------------------------------- PlantVillage
 def plantvillage() -> dict:
     src = NAS / "plantvillage_apple" / "manifest.csv"
     inv = list(csv.DictReader(open(src, encoding="utf-8-sig")))
@@ -275,7 +260,6 @@ def plantvillage() -> dict:
     }
 
 
-# --------------------------------------------------------------------------- 착색 3단계
 def dhash(path: Path) -> int:
     with Image.open(path) as im:
         px = list(im.convert("L").resize((9, 8), Image.LANCZOS).tobytes())
@@ -343,7 +327,6 @@ def multistage() -> dict:
     }
 
 
-# --------------------------------------------------------------------------- ECOPOM
 def ecopom() -> dict:
     base = NAS / "additional_growth" / "ecopom_growth_10687504" / "extracted" / "ECOPOM-OpenAcces_RGBD_apple_dataset-5c61135"
     stems = sorted(p.relative_to(base).as_posix() for p in (base / "dataset").rglob("*.json"))
@@ -370,7 +353,6 @@ def ecopom() -> dict:
     }
 
 
-# --------------------------------------------------------------------------- 열·LiDAR 생장
 def thermal() -> dict:
     src = NAS / "additional_growth" / "thermal_growth_10792723" / "readiness_audit.json"
     audit = json.load(open(src, encoding="utf-8"))
@@ -387,7 +369,6 @@ def thermal() -> dict:
     }
 
 
-# --------------------------------------------------------------------------- 꽃 온도·기상
 def flower() -> dict:
     base = NAS / "flower_micrometeorology"
     days = {}
@@ -414,7 +395,6 @@ def flower() -> dict:
     }
 
 
-# --------------------------------------------------------------------------- 장수
 def jangsu() -> dict:
     stat = C.defaultdict(lambda: {"rows": 0, "grade": C.Counter(), "kind": set(), "trees": set(), "dates": set()})
     for r in csv.DictReader(open(JANGSU_MANIFEST, encoding="utf-8-sig")):

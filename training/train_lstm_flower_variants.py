@@ -1,15 +1,3 @@
-"""꽃 온도 LSTM 개선 실험. 기준 스크립트(train_lstm_flower.py)의 자료·분할·과제를 그대로 쓴다.
-
-바꾸는 것(검증 분할로만 고른다)
-  정답 형태  abs    : 꽃 온도 자체(기준 모델과 같음)
-             delta  : 단순 기준(추정은 최근 기온, 예측은 현재 꽃 온도)과의 차이
-             resid  : 릿지 회귀 예측과의 차이
-  구조       h32    : 은닉 32(기준 모델과 같음)
-             h16reg : 은닉 16, 드롭아웃 0.2, 가중치 감쇠 1e-3
-
-실행: python train_lstm_flower_variants.py <gpu 번호 또는 cpu> [--test]
-  --test 는 검증에서 고른 조합 하나만 시험 분할에서 평가한다.
-"""
 from __future__ import annotations
 
 import json
@@ -42,7 +30,6 @@ class Net(nn.Module):
 
 
 def fit(xtr, ztr, xva, yva, back, arch, seed, device):
-    """z(표준화한 정답)를 학습하고, back(z) 로 꽃 온도로 되돌려 검증 MAE로 조기 종료한다."""
     torch.manual_seed(seed)
     np.random.seed(seed)
     net = Net(xtr.shape[2], arch["hidden"], arch["dropout"]).to(device)
@@ -128,7 +115,6 @@ def main() -> int:
                             **base.metrics(np.mean(preds[s], axis=0), y, days, np.random.default_rng(0))}
             res[f"{tgt}+{arch}"] = entry
         report["tasks"][task] = res
-        # 선택 기준: 시드별 검증 MAE의 평균이 가장 작은 조합
         report["selected"][task] = min(res, key=lambda k: np.mean(res[k]["val"]["per_seed_mae"]))
         print(task, "ridge alpha", alpha)
         for k, v in res.items():

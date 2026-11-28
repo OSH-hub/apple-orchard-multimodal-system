@@ -1,22 +1,3 @@
-"""꽃 온도 센서 시계열 기준 모델: 단순 기준, 릿지 회귀, LSTM. 서버에서 실행한다.
-
-자료: apple_flower_micrometeorology (기상대 1시간 간격, 열전대 5분 간격)
-분할: splits/apple_flower_micrometeorology.csv (2018 학습, 2019-05-31 앞 검증, 그날부터 시험)
-
-과제(학습 전에 고정)
-  nowcast : 시각 t까지의 기상 24시간으로 t의 꽃 온도를 추정
-  fc1h    : 기상 24시간 + 과거 꽃 온도로 t+1시간의 꽃 온도를 예측
-  fc3h    : 같은 입력으로 t+3시간의 꽃 온도를 예측
-꽃 온도 = 그 시각에 값이 있는 열전대 Temp_C_Avg 채널의 평균.
-
-규칙
-  - 입력은 예측 시각 t 이전에 기록된 값만 쓴다(기상 기록은 시각 <= t 인 행).
-  - 입력창(24시간)과 정답 시각이 모두 같은 분할 안에 있는 표본만 쓴다.
-  - 표준화와 릿지 계수는 학습 분할에서만 맞춘다. 릿지 alpha와 LSTM 조기 종료는 검증 분할로 정한다.
-  - 시험 분할은 --test 를 줄 때만 평가한다.
-
-실행: python train_lstm_flower.py <gpu 번호 또는 cpu> [--test]
-"""
 from __future__ import annotations
 
 import csv
@@ -70,7 +51,6 @@ def split_of(t, day_split):
 
 
 def build(feat, flower, day_split, horizon):
-    """표본: (기상 시퀀스, 꽃 온도 이력, 이력 마스크, 정답, 분할, 시각, 마지막 기온)."""
     H = CONFIG["window_hours"]
     fdict = flower.to_dict()
     rows = {"train": [], "val": [], "test": []}
@@ -166,7 +146,6 @@ def metrics(pred, y, days, rng):
     err = pred - y
     out = {"n": int(len(y)), "days": int(len(set(days))), "mae": float(np.abs(err).mean()),
            "rmse": float(np.sqrt((err ** 2).mean())), "bias": float(err.mean())}
-    # 관측일 단위 재표집(같은 날의 5분 간격 표본은 독립이 아니다)
     by = {}
     for e, d in zip(np.abs(err), days):
         by.setdefault(d, []).append(e)
@@ -205,7 +184,7 @@ def main() -> int:
                "models": {}}
         xtr, ytr = data["train"]
         xva, yva = data["val"]
-        flat = lambda x: x[:, -3:, :].reshape(len(x), -1)  # 릿지: 마지막 3시간의 입력
+        flat = lambda x: x[:, -3:, :].reshape(len(x), -1)
         alpha = min(CONFIG["ridge_alphas"],
                     key=lambda a: np.abs(Ridge(alpha=a).fit(flat(xtr), ytr).predict(flat(xva)) - yva).mean())
         ridge = Ridge(alpha=alpha).fit(flat(xtr), ytr)

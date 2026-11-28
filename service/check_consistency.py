@@ -1,11 +1,3 @@
-"""서비스의 탐지 출력이 평가 코드의 출력과 같은지 확인한다. 서버 detection 환경에서, 서비스가 떠 있는 상태로 실행한다.
-
- 1. 묶음: 검증 영상 N장을 서비스(detect_scab_ens5)에 보낸 결과와 training/eval_ensemble.py 방식(경로로 예측 → fuse)의 결과 비교
- 2. 불확실성: 후보 영상 N장을 서비스(detect_fireblight_al_r0)에 보낸 불확실성과 training/al_detection.py 방식의 값 비교
-검증 분할과 학습 분할의 영상만 쓴다.
-
-실행: python service/check_consistency.py <gpu 번호> --base http://127.0.0.1:8767 --out ~/apple_p3/service_data/consistency.json
-"""
 from __future__ import annotations
 
 import argparse
@@ -35,7 +27,6 @@ def main() -> int:
     c = R.Client(a.base)
     out = {}
 
-    # 1. 묶음
     c.post("/v1/models/activate", {"task": "scab", "version": "detect_scab_ens5"})
     meta = json.loads((ROOT / "service_models" / "detect_scab_ens5" / "meta.json").read_text(encoding="utf-8"))
     members = [(YOLO(str(ROOT / "service_models" / "detect_scab_ens5" / m["file"])), m["imgsz"]) for m in meta["members"]]
@@ -62,7 +53,6 @@ def main() -> int:
     out["ensemble_vs_evaluation_code"] = {"images": len(imgs), "boxes_at_conf_0.1": n_boxes, "images_with_different_box_count": n_diff,
                                           "max_abs_score_diff": score_diff, "max_abs_box_coordinate_diff_px": box_diff}
 
-    # 2. 불확실성
     c.post("/v1/models/activate", {"task": "fireblight", "version": "detect_fireblight_al_r0"})
     model = YOLO(str(ROOT / "service_models" / "detect_fireblight_al_r0" / "weights.pt"))
     initial = {Path(x).name for x in (ROOT / "runs" / "al_detection" / "s0" / "r0_train.txt").read_text().split()}

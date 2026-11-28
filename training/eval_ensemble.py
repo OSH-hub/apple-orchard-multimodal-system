@@ -1,14 +1,3 @@
-"""모델 묶음과 신뢰구간(평가프로토콜 4-3절, 4-4절). 새 학습은 없다.
-
-서버 detection 환경: python eval_ensemble.py <optima|erwiam_within|erwiam_primary> <gpu 번호> [시드=0] [val|check|test]
- - val(기본): 검증 분할. 신뢰도 기준을 F1 최대값으로 정해 함께 적는다.
- - check: 검증 분할에서 고정 기준 계산이 저장된 값과 맞는지만 본다. 파일을 쓰지 않는다.
- - test: 잠금 시험 분할. 확정 구성(4-4절 표)만, 검증에서 정한 신뢰도 기준을 그대로 써서 한 번만 평가한다. 결과 파일이 있으면 다시 돌지 않는다.
- - 이미 학습한 같은 시드의 모델 예측을 클래스별 상자 가중 평균으로 합쳐 단일 모델과 같은 계산식으로 비교한다.
- - 촬영 묶음 단위 부트스트랩(2,000회)으로 mAP@0.5의 95% 구간과, 묶음 − 단일 모델 차이의 짝지은 구간을 구한다.
- - ERWIAM은 2클래스 모델(보조 지표)도 함께 평가한다.
-출력: ~/apple_p3/runs/diagnosis/ensemble_{자료}_s{시드}.json (시험은 runs/locked_test/detection_{자료}_s{시드}.json)
-"""
 import csv
 import json
 import sys
@@ -20,9 +9,7 @@ from ultralytics import YOLO
 sys.path.insert(0, str(Path(__file__).parent))
 import diagnose_yolo as D
 
-# 시험 평가에서 보고하는 확정 구성(묶음, 함께 보고하는 단일 모델). 평가프로토콜 4-4절 표와 같다.
 LOCKED = {"optima": ("all_five", "augx"), "erwiam_within": ("all_three", "baseline"), "erwiam_primary": ("all_four", "baseline")}
-# 설정 이름: 입력 크기. 묶음 구성은 평가프로토콜 4-3절에 실행 전에 적었다.
 MODELS = {"optima": {"baseline": 1280, "aug": 1280, "x": 1280, "i1600": 1600, "augx": 1280},
           "erwiam_within": {"baseline": 1280, "aug": 1280, "x": 1280},
           "erwiam_primary": {"baseline": 1280, "aug": 1280, "x": 1280, "i1600": 1600}}
@@ -35,9 +22,8 @@ IOU, BOOT, BOOT_SEED = 0.55, 2000, 0
 
 
 def fuse(boxes, scores, n_models):
-    """상자 가중 평균. 신뢰도 순으로 보며 합친 상자와 IoU가 IOU 이상이면 같은 묶음에 넣는다."""
     order = np.argsort(-scores)
-    fused, members = [], []  # 합친 상자, 묶음별 (상자, 점수) 목록
+    fused, members = [], []
     for i in order:
         b, s = boxes[i], scores[i]
         k = -1
@@ -56,7 +42,6 @@ def fuse(boxes, scores, n_models):
 
 
 def at_conf(recs, conf):
-    """고정한 신뢰도 기준에서의 정밀도·재현율·F1(D.operating_conf와 같은 맞춤 규칙)."""
     tp = sum(int((D.match(r, 0.5, min_conf=conf) >= 0).sum()) for r in recs)
     n_pred, n_gt = sum(int((r["ps"] >= conf).sum()) for r in recs), sum(len(r["gt"]) for r in recs)
     p, r = tp / max(n_pred, 1), tp / max(n_gt, 1)
@@ -64,7 +49,6 @@ def at_conf(recs, conf):
 
 
 def per_image(recs, classes):
-    """영상별·클래스별 (맞음 여부, 점수, 정답 수). 재표집 때 다시 맞추지 않도록 미리 구한다."""
     out = []
     for rec in recs:
         row = {}
@@ -77,7 +61,6 @@ def per_image(recs, classes):
 
 
 def mean_ap(rows, idx, classes):
-    """D.average_precision과 같은 계산식(101점 보간). idx는 쓸 영상 번호(중복 허용)."""
     aps = []
     for c in classes:
         n_gt = sum(rows[i][c][2] for i in idx)
@@ -93,7 +76,7 @@ def mean_ap(rows, idx, classes):
         pr = np.concatenate([[1], np.cumsum(t) / (np.arange(len(t)) + 1), [0]])
         pr = np.flip(np.maximum.accumulate(np.flip(pr)))
         aps.append(float(np.mean(np.interp(np.linspace(0, 1, 101), rc, pr))))
-    return float(np.mean(aps)) if aps else float("nan")  # 정답이 하나도 안 뽑힌 재표집
+    return float(np.mean(aps)) if aps else float("nan")
 
 
 def image_groups(ds, imgs):
@@ -102,7 +85,7 @@ def image_groups(ds, imgs):
         table = {Path(r["image"]).stem: r[col] for r in csv.DictReader(f)}
     groups = {}
     for i, p in enumerate(imgs):
-        groups.setdefault(table[p.stem], []).append(i)  # 분할 CSV에 없는 영상이면 여기서 멈춘다
+        groups.setdefault(table[p.stem], []).append(i)
     return list(groups.values())
 
 
@@ -116,14 +99,13 @@ def main():
     out_file = D.ROOT / "runs" / "locked_test" / f"detection_{ds}_s{seed}.json" if mode == "test" else val_file
     if mode == "test" and out_file.exists():
         sys.exit(f"{out_file} 가 이미 있다. 시험 평가는 한 번만 한다.")
-    fixed = json.loads(val_file.read_text(encoding="utf-8")) if mode != "val" else None  # 검증에서 정한 신뢰도 기준
+    fixed = json.loads(val_file.read_text(encoding="utf-8")) if mode != "val" else None
     keep_set, keep_single = LOCKED[ds] if mode == "test" else (None, None)
     names = D.NAMES[ds]
     classes = list(range(len(names)))
     imgs = D.load(ds, PART)
     groups = image_groups(ds, imgs)
     rng = np.random.default_rng(BOOT_SEED)
-    # 두 단위로 재표집한다. 묶음 단위가 원칙이고, 묶음 수가 적은 분할은 영상 단위 값을 함께 본다(평가프로토콜 4-4절).
     draws = {"group": [np.concatenate([groups[g] for g in rng.integers(0, len(groups), len(groups))]) for _ in range(BOOT)],
              "image": [rng.integers(0, len(imgs), len(imgs)) for _ in range(BOOT)]}
     everything = np.arange(len(imgs))
@@ -185,7 +167,7 @@ def main():
                                       for t in out["single"]}
         out["ensemble"][name] = {"models": tags, **res}
         print(ds, seed, name, out["ensemble"][name], flush=True)
-    if ds.startswith("erwiam"):  # 2클래스 보조 지표(평가프로토콜 4-2절)
+    if ds.startswith("erwiam"):
         D.IMGSZ = 1280
         two = D.predict(YOLO(str(D.ROOT / "runs" / f"{ds}_merged_baseline_s{seed}" / "weights" / "best.pt")), ds, PART, imgs, gpu)
         for r in two:

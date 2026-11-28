@@ -1,13 +1,3 @@
-"""서비스용 당도 등급 모델(영상·센서 후기 융합)을 내보낸다. 서버 ts 환경(sklearn)에서 실행한다.
-
-융합비교 설계(docs/융합비교_설계.md) 4절의 과원 제외 분할 겹 0을 그대로 다시 맞춘다:
-학습 = 겹 2·3·4 과원, 검증 = 겹 1 과원(C와 w 선택), 겹 0 과원은 쓰지 않는다.
-다시 맞춘 모델의 검증 macro-F1이 runs/fusion_jangsu/summary.json 의 기록값과 같아야 내보낸다.
-서비스는 sklearn 없이 계산하므로 계수를 numpy 배열로 저장한다.
-
-실행: python service/export_grade.py
-출력: ~/apple_p3/service_models/grade_v1/model.npz, meta.json (backbone.pt 와 selftest 는 export_extra.py 가 채운다)
-"""
 from __future__ import annotations
 
 import csv
@@ -62,7 +52,6 @@ def main() -> int:
     print("val macro-F1", val, "recorded", rec["val_macro_f1"], "C", c_img, c_sen, "w", w)
     assert max(diff.values()) < 1e-9 and (c_img, c_sen, w) == (rec["C_image"], rec["C_sensor"], rec["late_w"]), diff
 
-    # sklearn 없이 같은 확률이 나오는지 확인한다
     arr = {"sc_mean": sc.mean_, "sc_scale": sc.scale_, "pca_mean": pca.mean_, "pca_components": pca.components_,
            "zi_mean": zi.mean_, "zi_scale": zi.scale_, "zs_mean": zs.mean_, "zs_scale": zs.scale_,
            "img_coef": m_img.coef_, "img_intercept": m_img.intercept_, "sen_coef": m_sen.coef_, "sen_intercept": m_sen.intercept_}
@@ -80,7 +69,6 @@ def main() -> int:
     assert np.abs(a - pi).max() < 1e-4 and np.abs(b - ps).max() < 1e-4
     np.savez(OUT / "model.npz", **arr)
 
-    # 시작 점검용 표본: 검증 과원 과실 6개(등급별 2개). 기대 확률은 저장된 특징으로 계산한 값이다.
     files = {}
     for part in ("train", "val"):
         for r in csv.DictReader(open(Path.home() / "apple_smartfarm" / "data" / "crops" / f"{part}_meta.csv", encoding="utf-8")):

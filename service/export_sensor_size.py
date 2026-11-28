@@ -1,11 +1,3 @@
-"""서비스용 꽃 온도 모델과 과실 직경 모델을 내보낸다. 서버 ts 환경에서 실행한다.
-
-꽃 온도: 학습 분할로 릿지와 잔차 LSTM(시드 3개)을 맞추고, 검증 분할의 오차와 자체 점검용 사례를 저장한다.
-과실 직경: ECOPOM 특징표(ecopom_features.csv)에서 나무 P1로 맞춘 계수를 저장한다.
-
-실행: python service/export_sensor_size.py
-출력: ~/apple_p3/service_models/sensor_v1/, size_v1/
-"""
 from __future__ import annotations
 
 import csv
@@ -74,7 +66,6 @@ def sensor() -> None:
                                "resid_mu": mu, "resid_sd": sd, "input_dim": int(xtr.shape[2]),
                                "val_mae": float(np.abs(pred - yva).mean()), "val_mae_ridge": float(np.abs(ref_va - yva).mean()),
                                "n_train": int(len(ytr)), "n_val": int(len(yva))}
-        # 자체 점검 사례: 검증 표본 5개의 원시 입력과 기대 출력
         H = base.CONFIG["window_hours"]
         for i in np.linspace(0, len(rows["val"]) - 1, 5).astype(int):
             t = rows["val"][i][4]

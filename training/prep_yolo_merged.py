@@ -1,9 +1,3 @@
-"""ERWIAM 2클래스(FLOWER, SYMPTOM) 자료를 만든다. 평가프로토콜 4-2절의 보조 지표용.
-
-서버에서 실행: python prep_yolo_merged.py
-~/apple_p3/yolo/{erwiam_primary,erwiam_within} → {..}_merged. 영상은 링크, 라벨은 클래스 번호만 바꾼다
-(0 FLOWER 그대로, 1 SHOOT_·2 MAYBE_·3 LEAF__ → 1 SYMPTOM). 상자와 분할은 건드리지 않는다.
-"""
 from pathlib import Path
 
 ROOT = Path.home() / "apple_p3" / "yolo"

@@ -1,6 +1,4 @@
 #!/bin/bash
-# 확정한 탐지 구성의 반복 실험(평가프로토콜 4-4절). 시드 1, 2로 같은 설정을 다시 학습한다.
-# 사용: bash run_replicates.sh   (GPU 3장에 나눠 차례로 돈다. 끝난 실험은 건너뛴다.)
 cd ~/apple_p3/weights
 PY=~/anaconda3/envs/detection/bin/python
 AUG='"scale": 0.9, "degrees": 15, "flipud": 0.5, "mixup": 0.15, "close_mosaic": 20'

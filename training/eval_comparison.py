@@ -1,11 +1,3 @@
-"""다른 탐지 모델 계열의 시험 평가(평가프로토콜 4-6절). 서버 detection 환경에서 실행한다.
-
-실행: python eval_comparison.py <optima|erwiam_within|erwiam_within_merged> <yolov5m|yolo11m|rtdetr|baseline> <gpu 번호> <시드>
- - 검증 분할에서 F1 최대 신뢰도를 정하고, 그 기준을 그대로 써서 시험 분할을 한 번 평가한다.
- - 계산식과 재표집은 eval_ensemble.py(4-4절)와 같다.
- - 결과 파일이 있으면 다시 돌지 않는다.
-출력: ~/apple_p3/runs/locked_test/comparison_{자료}_{모델}_s{시드}.json
-"""
 import json
 import sys
 from pathlib import Path
@@ -24,7 +16,7 @@ def main():
     if out_file.exists():
         sys.exit(f"{out_file} 가 이미 있다. 시험 평가는 한 번만 한다.")
     merged = ds.endswith("_merged")
-    src = ds.replace("_merged", "")  # 영상과 4클래스 라벨은 원래 자료 폴더에서 읽고, 2클래스는 정답을 합쳐서 본다
+    src = ds.replace("_merged", "")
     names = ["FLOWER", "SYMPTOM"] if merged else D.NAMES[src]
     classes = list(range(len(names)))
     weights = D.ROOT / "runs" / f"{ds}_{tag}_s{seed}" / "weights" / "best.pt"

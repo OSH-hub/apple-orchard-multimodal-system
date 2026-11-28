@@ -1,6 +1,4 @@
 #!/bin/bash
-# 다른 탐지 모델 계열과의 비교 학습(평가프로토콜 4-6절). 기준 설정에서 가중치만 바꾼다.
-# 사용: bash training/run_comparison.sh <gpu A> <gpu B>   (두 GPU에 나눠 차례로 돈다. 끝난 실험은 건너뛴다.)
 cd ~/apple_p3/weights
 PY=~/anaconda3/envs/detection/bin/python
 declare -A CONF=(

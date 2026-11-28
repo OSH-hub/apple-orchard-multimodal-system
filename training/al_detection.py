@@ -1,9 +1,3 @@
-"""오프라인 액티브러닝(탐지): ERWIAM 보조 분할. 설계는 docs/액티브러닝_설계.md 4절.
-
-서버 detection 환경에서 실행한다. ~/apple_p3/yolo/erwiam_within (prep_yolo.py 산출물)을 쓴다.
-실행: python al_detection.py <gpu 번호> <seed>
-출력: ~/apple_p3/runs/al_detection/s{seed}.json
-"""
 from __future__ import annotations
 
 import hashlib
@@ -25,7 +19,6 @@ NAMES = ["FLOWER", "SHOOT_", "MAYBE_", "LEAF__"]
 
 
 def workdir(seed):
-    """시드별 작업 폴더. 영상 링크와 라벨 사본을 따로 두어 라벨 캐시가 다른 실행과 섞이지 않게 한다."""
     work = OUT / f"s{seed}"
     for part in ("train", "val"):
         (work / "images" / part).mkdir(parents=True, exist_ok=True)
@@ -41,7 +34,6 @@ def workdir(seed):
 
 
 def fit(images, tag, seed, gpu, train_seed=None):
-    """images 목록으로 학습하고 마지막 에폭 가중치로 검증 분할을 평가한다."""
     work = OUT / f"s{seed}"
     lst = work / f"{tag}_train.txt"
     lst.write_text("\n".join(str(p) for p in images) + "\n", encoding="utf-8")
@@ -52,7 +44,6 @@ def fit(images, tag, seed, gpu, train_seed=None):
     t0 = time.time()
     last = OUT / "train" / run / "weights" / "last.pt"
     csv = OUT / "train" / run / "results.csv"
-    # 같은 영상 목록·같은 난수로 60에폭을 이미 마친 학습은 다시 하지 않는다(중단 후 재시작용)
     reused = last.exists() and csv.exists() and len(csv.read_text().strip().splitlines()) == CFG["epochs"] + 1
     if not reused:
         model = YOLO(str(ROOT / "weights" / CFG["weights"]))
@@ -61,7 +52,6 @@ def fit(images, tag, seed, gpu, train_seed=None):
                     project=str(OUT / "train"), name=run, exist_ok=True, plots=False)
         last = Path(model.trainer.last)
     m = YOLO(str(last))
-    # save_json: 검증 표본별 예측을 남겨 나중에 묶음 단위 재표집과 고정 신뢰도 F1을 계산한다
     v = m.val(data=str(yaml), split="val", imgsz=CFG["imgsz"], batch=CFG["batch"], device=gpu, plots=False, save_json=True,
               project=str(OUT / "val"), name=run, exist_ok=True)
     p, r = float(v.box.mp), float(v.box.mr)
@@ -73,7 +63,6 @@ def fit(images, tag, seed, gpu, train_seed=None):
 
 def uncertainty(model, images, gpu):
     out = {}
-    # 경로 목록을 넘기면 결과에 파일명이 남지 않는다(image0.jpg). 영상과 결과의 짝이 어긋나지 않도록 한 장씩 예측한다.
     for p in images:
         res = model.predict(str(p), imgsz=CFG["imgsz"], conf=CFG["predict_conf"], device=gpu, verbose=False)
         assert len(res) == 1 and Path(res[0].path).name == p.name, (p, res[0].path)
@@ -92,7 +81,6 @@ def boxes(images):
 
 
 def visits(images):
-    """파일명 앞 8자리(촬영일)별 영상 수."""
     out = {}
     for p in images:
         out[p.name[:8]] = out.get(p.name[:8], 0) + 1
@@ -119,9 +107,9 @@ def main() -> int:
             rest = [p for p in hashed if p not in done]
             if arm == "uncertainty":
                 u = uncertainty(model, rest, gpu)
-                order = sorted(rest, key=lambda p: (-u[p], rank[p]))  # 동점은 해시 순서
+                order = sorted(rest, key=lambda p: (-u[p], rank[p]))
             else:
-                order = rest  # 해시 순서
+                order = rest
             new = order[:budget]
             labelled += new
             model, s = fit(labelled, f"{arm}_r{rnd}", seed, gpu)
@@ -134,7 +122,6 @@ def main() -> int:
             hist.append(h)
         result["arms"][arm] = hist
         if arm == "random":
-            # 잡음 바닥: 무작위 2회차와 같은 라벨 집합을 학습 난수만 바꿔 한 번 더 학습한다
             _, rep = fit(labelled, "random_r2_repeat", seed, gpu, train_seed=seed + 100)
             result["noise_floor_repeat_of_random_r2"] = rep
             print("seed", seed, "repeat", rep, flush=True)

@@ -1,11 +1,3 @@
-"""오프라인 액티브러닝(분류): PlantVillage 사과 잎 3클래스. 설계는 docs/액티브러닝_설계.md 3절.
-
-서버 detection 환경에서 실행한다.
-실행: python al_classification.py <gpu 번호> <seed> <main|low> [--test]
-  --test: 같은 설정·같은 시드로 처음부터 다시 돌리며 회차마다 잠금 시험 분할도 평가한다(가중치를 저장하지 않았기 때문).
-          선정은 후보 집합의 예측만 쓰므로 시험 평가가 선정에 영향을 주지 않는다. 출력은 runs/al_classification_test/ 이고 한 번만 돈다.
-출력: ~/apple_p3/runs/al_classification/{setting}_s{seed}.json, val_probs/*.npy
-"""
 from __future__ import annotations
 
 import csv
@@ -51,7 +43,6 @@ class Leaves(Dataset):
 
 
 def train_model(rows, seed, device):
-    """갱신 횟수 = max(12에폭, 300회). 라벨이 적을 때 학습이 모자라지 않게 최소 횟수를 둔다."""
     torch.manual_seed(seed)
     np.random.seed(seed)
     torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = True, False
@@ -92,7 +83,7 @@ def probs(net, rows, device):
 def score(net, val, device, save=None):
     pr = probs(net, val, device)
     if save is not None:
-        np.save(save, pr.astype(np.float32))  # 검증 표본별 확률(행 순서는 val_rows.csv)
+        np.save(save, pr.astype(np.float32))
     p = pr.argmax(1)
     y = np.array([r["y"] for r in val])
     f = []
@@ -103,7 +94,6 @@ def score(net, val, device, save=None):
 
 
 def take(order, sizes, budget):
-    """순서대로 묶음을 넣되 누적 영상 수가 budget에 닿으면 멈춘다."""
     picked, n = [], 0
     for g in order:
         if n >= budget:
@@ -138,7 +128,6 @@ def main() -> int:
     n_pool = len(pool)
     hashed = sorted(groups, key=lambda g: hashlib.sha256(f"{SPLIT_SEED}|{seed}|{g}".encode()).hexdigest())
     rank = {g: i for i, g in enumerate(hashed)}
-    # 초기 집합은 클래스별로 같은 비율을 뽑는다(저예산에서 한 클래스가 통째로 빠지는 것을 막는다)
     l0 = []
     for c in CLASSES:
         mine = [g for g in hashed if groups[g][0]["class"] == c]
@@ -157,7 +146,7 @@ def main() -> int:
 
     def evaluate(net, name):
         out = score(net, val, device, pred_dir / f"{name}.npy")
-        if with_test:  # 시험 표본별 확률의 행 순서는 분할 CSV의 시험 행 순서
+        if with_test:
             out["test"] = score(net, test, device, pred_dir / f"{name}_test.npy")
         return out
 
@@ -180,9 +169,9 @@ def main() -> int:
                 gscore = {}
                 for r, e in zip(rest_rows, ent):
                     gscore.setdefault(r["group_id"], []).append(e)
-                order = sorted(rest, key=lambda g: (-np.mean(gscore[g]), rank[g]))  # 동점은 해시 순서
+                order = sorted(rest, key=lambda g: (-np.mean(gscore[g]), rank[g]))
             else:
-                order = rest  # 해시 순서
+                order = rest
             new = take(order, sizes, budget)
             labelled += new
             t1 = time.time()
@@ -194,7 +183,6 @@ def main() -> int:
             hist.append(h)
         result["arms"][arm] = hist
         if arm == "random":
-            # 잡음 바닥: 무작위 2회차와 같은 라벨 집합을 학습 난수만 바꿔 한 번 더 학습한다
             rep = evaluate(train_model(flat(labelled), seed + 100, device), f"{tag}_random_r2_repeat")
             result["noise_floor_repeat_of_random_r2"] = rep
             print(setting, seed, "repeat", rep, flush=True)

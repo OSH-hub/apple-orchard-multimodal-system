@@ -1,6 +1,4 @@
 #!/bin/bash
-# 탐지 외 트랙의 잠금 시험 평가(평가프로토콜 4-5절). 한 번만 실행한다.
-# 실행: bash training/run_locked_test_other.sh <꽃 온도 스크립트에 쓸 python 경로>
 cd ~/apple_p3
 PY=~/anaconda3/envs/detection/bin/python
 FPY=$1

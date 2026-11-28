@@ -1,7 +1,3 @@
-"""잠금 시험 평가 결과 집계(평가프로토콜 4-4절, 4-5절). 로컬에서 실행: python tools/aggregate_locked_test.py
-입력: results/locked_test_20261125/ 의 원본 JSON, results/replicates_20261125/ (탐지 검증 값), results/al_20261124/ (탐지 AL 검증 값)
-출력: results/locked_test_20261125/locked_test_summary.json 과 표준 출력
-"""
 import json
 import math
 import statistics as st

@@ -1,10 +1,3 @@
-"""부하 시험(S10). 설계는 docs/API_화면_설계.md 7-3절. 서버에서 실행한다(표준 라이브러리만 사용).
-
-주소별로 동시 요청 수 1, 4, 16에서 요청을 보내고 성공률·지연·처리량을 잰다. 영상은 base64로 싣는다.
-검증 분할 자료만 쓴다. 정확도 평가가 아니다.
-
-실행: python service/loadtest.py --base http://127.0.0.1:8767 --out ~/apple_p3/service_data/loadtest.json
-"""
 from __future__ import annotations
 
 import argparse
@@ -35,13 +28,12 @@ def post(base, path, body):
             http, status = r.status, json.loads(r.read()).get("status")
     except urllib.error.HTTPError as e:
         http, status = e.code, "error"
-    except Exception as e:  # 시간 초과·연결 실패
+    except Exception as e:
         http, status = 0, type(e).__name__
     return http, status, (time.perf_counter() - t0) * 1000, len(data)
 
 
 def fire(base, jobs, level):
-    """jobs: (주소, 본문) 목록. level 개의 스레드가 차례로 꺼내 보낸다."""
     results, lock, it = [], threading.Lock(), iter(jobs)
 
     def worker():
@@ -100,11 +92,9 @@ def main() -> int:
 
     def jobs(name, n, tag):
         path, key, _ = plan[name]
-        # 요청마다 request_id 를 새로 붙여 저장된 응답을 돌려받지 않게 한다(모델이 매번 돈다)
         return [(path, dict(src[key][i % len(src[key])], request_id=f"lt-{name}-{tag}-{i}")) for i in range(n)]
 
     report = {"base": a.base, "gpu_state_before": a.gpu_state, "levels": LEVELS, "health": get("/v1/health"), "endpoints": {}}
-    # 처음 한 번은 모델을 올리는 시간이 든다. 측정 전에 주소마다 한 건씩 보내 둔다.
     for name, (_, _, act) in plan.items():
         if act:
             activate(*act)

@@ -1,11 +1,3 @@
-"""장수 과실 크롭의 영상 특징과 센서값 표를 만든다. 서버 detection 환경에서 실행한다.
-
-입력: ~/apple_smartfarm/data/crops/{train,val}_meta.csv (P1에서 만든 과실 대표 크롭, 과실당 1장)
-      ~/apple_smartfarm/data/splits/manifest.csv (센서 7항목)
-출력: ~/apple_p3/fusion/jangsu_emb.npy (N x 2048, float16), jangsu_meta.csv
-
-실행: python extract_jangsu_embeddings.py <gpu 번호>
-"""
 from __future__ import annotations
 
 import csv
@@ -26,7 +18,6 @@ SENSORS = ["soil_ec", "soil_t", "soil_h", "soil_p", "temp", "hum", "sun"]
 def main() -> int:
     device = torch.device(f"cuda:{sys.argv[1]}")
     OUT.mkdir(parents=True, exist_ok=True)
-    # 과실별 대표 영상행: 크롭 추출과 같은 규칙(각도 0 우선, 그다음 각도가 작은 순, 먼저 나온 행)
     best = {}
     manifest = SRC / "splits" / "manifest.csv"
     with open(manifest, encoding="utf-8-sig") as f:

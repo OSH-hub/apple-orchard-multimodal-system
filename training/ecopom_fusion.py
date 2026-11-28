@@ -1,9 +1,3 @@
-"""ECOPOM RGB·깊이 융합: 과실 직경과 직경 변화. 설계는 docs/융합비교_설계.md 8절(오차 계산 전 고정).
-
-이 PC에서 실행한다(NAS의 원본 zip을 읽기만 한다).
-실행: python training/ecopom_fusion.py
-출력: results/fusion_20261123/ecopom_features.csv, ecopom_summary.json
-"""
 from __future__ import annotations
 
 import csv
@@ -91,7 +85,6 @@ def predict(train, test):
 
 
 def growth_pairs(rows, pred, key):
-    """같은 과실·같은 묶음(key)에서 이웃한 촬영일 쌍의 (실제 변화, 예측 변화, 과실)."""
     groups = {}
     for i, r in enumerate(rows):
         groups.setdefault((r["tree"], r["fruit"]) + key(r), []).append(i)
@@ -105,7 +98,6 @@ def growth_pairs(rows, pred, key):
 
 
 def evaluate(rows, preds):
-    """관측 단위와 과실·날짜 중앙값 단위의 지표, 과실 단위 재표집."""
     y = np.array([r["diameter_mm"] for r in rows])
     fruit = [(r["tree"], r["fruit"]) for r in rows]
     fruits = sorted(set(fruit))
@@ -121,7 +113,6 @@ def evaluate(rows, preds):
         pairs = growth_pairs(rows, p, lambda r: (r["distance"], r["view"]))
         dt, dp = np.array([q[0] for q in pairs]), np.array([q[1] for q in pairs])
         big = np.abs(dt) >= MIN_CHANGE_MM
-        # 과실·날짜별 시점 중앙값
         fd = {}
         for i, r in enumerate(rows):
             fd.setdefault((r["tree"], r["fruit"], r["date"]), []).append(i)
@@ -159,7 +150,6 @@ def main() -> int:
               "excluded_no_valid_depth": len(rows) - len(usable),
               "fruits": len({(r["tree"], r["fruit"]) for r in usable}), "dates": len({r["date"] for r in usable}),
               "protocols": {}}
-    # (가) 나무 제외 2겹
     test_rows, preds = [], {m: [] for m in MODELS}
     for t in ("P1", "P2"):
         tr, te = [r for r in usable if r["tree"] != t], [r for r in usable if r["tree"] == t]
@@ -168,7 +158,6 @@ def main() -> int:
         for m in MODELS:
             preds[m].append(p[m])
     report["protocols"]["tree_excluded_2fold"] = evaluate(test_rows, {m: np.concatenate(v) for m, v in preds.items()})
-    # (나) 시간 전방
     tr = [r for r in usable if r["split_temporal"] == "train"]
     te = [r for r in usable if r["split_temporal"] == "test"]
     report["protocols"]["temporal_forward"] = {"n_train": len(tr), **evaluate(te, predict(tr, te))}
