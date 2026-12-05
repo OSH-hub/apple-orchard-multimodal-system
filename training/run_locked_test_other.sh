@@ -2,7 +2,7 @@
 cd ~/apple_p3
 PY=~/anaconda3/envs/detection/bin/python
 FPY=$1
-a() {  # GPU 2: 탐지 AL(혼자 써야 NMS 경고가 없다) -> 꽃 온도 -> 분류 AL 저예산 설정
+a() {
   for s in 0 1 2; do CUDA_VISIBLE_DEVICES=2 $PY training/al_detection_test.py $s > logs/locked_test_al_detection_s$s.log 2>&1; done
   mkdir -p runs/lstm_flower_baseline/weights_before_test
   cp -n runs/lstm_flower_baseline/*.pt runs/lstm_flower_baseline/weights_before_test/

@@ -48,7 +48,6 @@ svg{width:100%;height:170px;display:block}button{font:inherit;padding:2px 8px;bo
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const t=s=>s?String(s).replace("T"," ").slice(5,16):"";
-// 영문 표시(?lang=en): 화면 문구와 서버가 준 한국어 값을 영어로 바꿔 보여 준다. 저장된 응답은 바꾸지 않는다.
 const EN=new URLSearchParams(location.search).get("lang")==="en";
 const DICT=[["노지 사과 통합 모니터","Apple Orchard Integrated Monitor"],["요청 처리 상태","Request status"],
 ["누락·지연·역순·중복은 재생 시나리오에서 일부러 만든 조건을 포함한다.","Counts include missing, late, out-of-order and duplicate inputs injected by the replay scenarios."],

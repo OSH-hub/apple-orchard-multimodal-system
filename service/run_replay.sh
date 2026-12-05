@@ -2,7 +2,7 @@
 cd ~/apple_p3
 GPU=$1; PORT=${2:-8766}
 PY=~/anaconda3/envs/detection/bin/python
-start() {  # $1 = DB 이름
+start() {
   rm -rf service_models/detect_fireblight_al_r1 service_models/detect_fireblight_al_r2
   rm -rf service_data/$1.sqlite service_data/images_$1
   mkdir -p service_data/images_$1
@@ -17,12 +17,12 @@ for i in 1 2; do
   kill $PID; wait $PID 2>/dev/null
 done
 $PY service/replay.py --compare service_data/replay_1.json service_data/replay_2.json
-start consistency  # 서비스 출력과 평가 코드 출력의 일치 확인
+start consistency
 CUDA_VISIBLE_DEVICES=$GPU $PY service/check_consistency.py 0 --base http://127.0.0.1:$PORT --out service_data/consistency.json > logs/service_consistency_check.log 2>&1
 kill $PID; wait $PID 2>/dev/null
 start loadtest
 $PY service/loadtest.py --base http://127.0.0.1:$PORT --out service_data/loadtest.json --gpu-state "$(tr '\n' ';' < service_data/replay_gpu_state.txt)"
 kill $PID; wait $PID 2>/dev/null
-rm -rf service_data/images_loadtest  # 부하 시험이 올린 영상 사본(검증 분할 영상의 복사본)
+rm -rf service_data/images_loadtest
 nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader >> service_data/replay_gpu_state.txt
 echo done > logs/service_replay.done

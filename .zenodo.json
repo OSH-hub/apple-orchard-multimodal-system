@@ -1,0 +1,11 @@
+{
+  "title": "Code, splits and result files for: A Prototype Artificial Intelligence Service Integrating Disease Detection and Orchard Monitoring for Open-Field Apple Production",
+  "upload_type": "software",
+  "description": "Code, group-wise split specifications, evaluation protocol, result files and replay records of a prototype AI service for open-field apple production. The service runs disease-symptom detection, leaf-disease classification, flower-temperature nowcasting and forecasting, fruit-diameter estimation and sugar-grade estimation behind one HTTP API and dashboard, and implements a field-adaptation procedure. The datasets are not redistributed; they are available from their providers.",
+  "creators": [
+    {"name": "Oh, Seunghong", "affiliation": "ANCHOR Project Group, Konkuk University Glocal Campus"}
+  ],
+  "license": "MIT",
+  "keywords": ["apple", "orchard", "disease detection", "fire blight", "apple scab", "model fusion", "active learning", "domain adaptation", "smart farming"],
+  "access_right": "open"
+}

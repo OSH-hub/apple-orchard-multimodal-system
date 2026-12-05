@@ -1,0 +1,31 @@
+{
+ "note": "comparison model, protocol 4-6; confidence threshold fixed from validation; test evaluated once",
+ "dataset": "erwiam_within_merged",
+ "model": "rtdetr",
+ "seed": 1,
+ "weights": "runs/erwiam_within_merged_rtdetr_s1/weights/best.pt",
+ "val": {
+  "map50": 0.765,
+  "operating_conf_max_f1": 0.641,
+  "precision": 0.757,
+  "recall": 0.687,
+  "f1": 0.72
+ },
+ "test": {
+  "map50": 0.772,
+  "map50_ci95_group": [
+   0.73,
+   0.813
+  ],
+  "by_class": {
+   "FLOWER": 0.829,
+   "SYMPTOM": 0.715
+  },
+  "operating_conf_fixed_from_val": 0.641,
+  "precision": 0.775,
+  "recall": 0.683,
+  "f1": 0.726,
+  "groups": 21,
+  "images": 204
+ }
+}

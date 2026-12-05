@@ -1,0 +1,36 @@
+{
+  "backbone": "mobilenetv3_large",
+  "timm_name": "mobilenetv3_large_100.ra_in1k",
+  "seed": 1,
+  "config": {
+    "epochs": 12,
+    "min_steps": 300,
+    "lr": 0.0001,
+    "wd": 0.05,
+    "batch": 32,
+    "smoothing": 0.1,
+    "size": 224,
+    "rounds": 2
+  },
+  "params": 4205875,
+  "train_images": 1782,
+  "train_seconds": 30.086410999298096,
+  "val": {
+    "macro_f1": 0.8844654485790079,
+    "accuracy": 0.9145077720207254,
+    "f1_by_class": {
+      "Apple___Apple_scab": 0.8775510204081632,
+      "Apple___Cedar_apple_rust": 0.8297872340425532,
+      "Apple___healthy": 0.946058091286307
+    }
+  },
+  "test": {
+    "macro_f1": 0.8962828414095471,
+    "accuracy": 0.93717277486911,
+    "f1_by_class": {
+      "Apple___Apple_scab": 0.9263157894736842,
+      "Apple___Cedar_apple_rust": 0.7954545454545454,
+      "Apple___healthy": 0.9670781893004116
+    }
+  }
+}

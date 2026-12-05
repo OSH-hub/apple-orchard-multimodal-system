@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import zipfile
 from pathlib import Path
@@ -15,9 +16,27 @@ from PIL import Image
 
 P = Path(__file__).resolve().parents[1]
 OUT = P / "manuscript" / "figures"
+FR = os.environ.get("P3_FIG_STYLE") == "frontiers"
+SHIFTS = {"data_leaf_grade_samples": 2, "result_detection_examples": 2, "result_flower_series": 2, "result_diameter_scatter": 5,
+          "result_al_combined": 1}
+SHIFT = 0
+PN = lambda s: s[0] + chr(ord(s[1].upper()) + SHIFT) + s[2:] if FR else s
+
+
+def run(name, f, *a):
+    global SHIFT
+    SHIFT = SHIFTS.get(name, 0) if FR else 0
+    try:
+        return f(*a)
+    finally:
+        SHIFT = 0
+if FR:
+    OUT = P / "manuscript" / "frontiers" / "figures_src"
 sys.path.insert(0, str(P / "training"))
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 8.5, "savefig.dpi": 300, "savefig.bbox": "tight",
                      "savefig.pad_inches": 0.03, "axes.spines.top": False, "axes.spines.right": False})
+if FR:
+    plt.rcParams["savefig.dpi"] = 400
 BLUE, RED, GOLD, TEAL, GREY, PURPLE = "#30638e", "#d1495b", "#edae49", "#00798c", "#8d99ae", "#7b5ea7"
 SOFT = {"blue": "#dbe7f3", "red": "#f8dfe2", "gold": "#fbefd5", "teal": "#d5ecee", "grey": "#eceef2", "purple": "#e8e0f3", "white": "#ffffff"}
 L = lambda f: json.load(open(P / f, encoding="utf-8"))
@@ -197,10 +216,10 @@ def ecopom_sample():
     depth = np.load(io.BytesIO(z.read(base + ".npy"))).astype(float)
     objs = json.loads(z.read(base + ".json"))["objects"]
     fig, axes = plt.subplots(1, 2, figsize=(W2, 2.55))
-    axes[0].imshow(img); axes[0].set_title("(a) RGB image with manual fruit boxes", loc="left")
+    axes[0].imshow(img); axes[0].set_title(PN("(a) RGB image with manual fruit boxes"), loc="left")
     d = np.where(depth > 0, depth, np.nan)
     im = axes[1].imshow(d, cmap="viridis_r", vmin=np.nanpercentile(d, 2), vmax=min(np.nanpercentile(d, 98), 3.0))
-    axes[1].set_title("(b) Depth map (m)", loc="left")
+    axes[1].set_title(PN("(b) Depth map (m)"), loc="left")
     for ax in axes:
         ax.set_xticks([]); ax.set_yticks([])
         for s in ax.spines.values():
@@ -220,19 +239,20 @@ def splits():
             ("ERWIAM, visit-held-out", "visit", [346, 61, 1291], "images"),
             ("PlantVillage apple (leaf disease)", "leaf ID", [1782, 386, 382], "images"),
             ("Flower microclimate (temperature)", "observation day", [9, 8, 8], "days")]
-    fig, ax = plt.subplots(figsize=(W2, 2.3))
+    fs = 8 if FR else 6.8
+    fig, ax = plt.subplots(figsize=((4.3, 2.5) if FR else (W2, 2.3)))
     for i, (name, unit, n, what) in enumerate(rows[::-1]):
         tot, left = sum(n), 0
         for v, c, lab in zip(n, (BLUE, GOLD, RED), ("Train", "Validation", "Test")):
             ax.barh(i, v / tot, left=left, color=c, height=0.62, label=lab if i == 0 else None)
-            ax.text(left + v / tot / 2, i, f"{v:,}", ha="center", va="center", fontsize=6.8, color="white" if c != GOLD else "black")
+            ax.text(left + v / tot / 2, i, f"{v:,}", ha="center", va="center", fontsize=fs, color="white" if c != GOLD else "black")
             left += v / tot
-        ax.text(1.01, i, f"{what}; split by {unit}", va="center", fontsize=6.8)
+        ax.text(1.01, i, f"{what}; split by {unit}", va="center", fontsize=fs)
     ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows[::-1]])
     ax.set_xlim(0, 1); ax.set_xlabel("Share of samples")
     ax.legend(ncol=3, frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.16))
-    fig.text(0.5, -0.15, "ECOPOM (924 boxes, 24 fruits): tree-held-out 2-fold and forward-in-time.   AI Hub Jangsu (21,443 fruits, 15 orchards): orchard-held-out 5-fold.",
-             fontsize=6.6, ha="center")
+    note = ("ECOPOM (924 boxes, 24 fruits): tree-held-out 2-fold and forward-in-time.", "AI Hub Jangsu (21,443 fruits, 15 orchards): orchard-held-out 5-fold.")
+    fig.text(0.5, -0.22 if FR else -0.15, chr(10).join(note) if FR else "   ".join(note), fontsize=fs if FR else 6.6, ha="center")
     save(fig, "data_splits")
 
 
@@ -315,9 +335,9 @@ def diameter(E):
     check = {k: float(np.mean(np.abs(np.array(v) - y))) for k, v in pred.items()}
     for k in pred:
         assert abs(check[k] - E["protocols"]["tree_excluded_2fold"]["models"][k]["diameter_mae_mm"]) < 1e-6, (k, check[k])
-    fig, axes = plt.subplots(1, 2, figsize=(W2, 3.0), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(W2, 2.3 if FR else 3.0), sharex=True, sharey=True)
     lo, hi = y.min() - 4, y.max() + 4
-    for ax, (k, lab, col) in zip(axes, (("rgb_dist", "(a) RGB + distance group", GOLD), ("learned_fusion", "(b) RGB-D fusion", RED))):
+    for ax, (k, lab, col) in zip(axes, (("rgb_dist", PN("(a) RGB + distance group"), GOLD), ("learned_fusion", PN("(b) RGB-D fusion"), RED))):
         ax.plot([lo, hi], [lo, hi], color="#4a4a4a", lw=0.7)
         ax.scatter(y, pred[k], s=5, color=col, alpha=0.55, linewidths=0)
         ax.set_title(f"{lab}: MAE {check[k]:.2f} mm", loc="left"); ax.set_xlabel("Caliper diameter (mm)")
@@ -328,7 +348,7 @@ def diameter(E):
 
 def al_classification():
     fig, axes = plt.subplots(1, 2, figsize=(W2, 2.6), sharey=True)
-    for ax, (setting, title) in zip(axes, (("main", "(a) Main budget"), ("low", "(b) Low budget"))):
+    for ax, (setting, title) in zip(axes, (("main", PN("(a) Main budget")), ("low", PN("(b) Low budget")))):
         J = [L(f"results/locked_test_20261125/al_classification/{setting}_s{s}.json") for s in range(10)]
         x = [h["labelled_images"] for h in J[0]["arms"]["uncertainty"]]
         for arm, col, lab in (("random", GREY, "Random selection"), ("uncertainty", RED, "Uncertainty selection")):
@@ -341,6 +361,33 @@ def al_classification():
         ax.set_xlim(x[0] - (x[-1] - x[0]) * 0.05, x[-1] + (x[-1] - x[0]) * 0.17)
     axes[0].set_ylabel("Test macro-F1"); axes[0].legend(frameon=False, loc="lower right")
     save(fig, "result_al_classification")
+
+
+def al_combined(S):
+    fig, axes = plt.subplots(1, 3, figsize=(W2, 2.5))
+    for ax, (setting, title) in zip(axes, (("main", PN("(a) Leaf classification, main budget")), ("low", PN("(b) Leaf classification, low budget")))):
+        J = [L(f"results/locked_test_20261125/al_classification/{setting}_s{s}.json") for s in range(10)]
+        x = [h["labelled_images"] for h in J[0]["arms"]["uncertainty"]]
+        for arm, col, lab in (("random", GREY, "Random selection"), ("uncertainty", RED, "Uncertainty selection")):
+            Y = np.array([[h["test"]["macro_f1"] for h in j["arms"][arm]] for j in J])
+            for row in Y:
+                ax.plot(x, row, color=col, lw=0.5, alpha=0.35)
+            ax.plot(x, Y.mean(0), "o-", color=col, lw=1.6, ms=3.5, label=lab)
+            ax.text(x[-1] + (x[-1] - x[0]) * 0.03, Y.mean(0)[-1], f"{Y.mean(0)[-1]:.3f}", fontsize=7, color=col, va="center")
+        ax.set_title(title, loc="left"); ax.set_xlabel("Labelled images"); ax.set_xticks(x); ax.grid(alpha=0.25, lw=0.4)
+        ax.set_xlim(x[0] - (x[-1] - x[0]) * 0.05, x[-1] + (x[-1] - x[0]) * 0.27); ax.set_ylim(0.55, 1.005)
+    axes[0].set_ylabel("Test macro-F1"); axes[0].legend(frameon=False, loc="lower right", fontsize=7)
+    m = S["al_detection"]["models"]
+    x, ax = [271, 474, 677], axes[2]
+    for arm, col in (("random", GREY), ("uncertainty", RED)):
+        Y = np.array([m["r0"]["test_map50"]["by_seed"], m[f"{arm}_r1"]["test_map50"]["by_seed"], m[f"{arm}_r2"]["test_map50"]["by_seed"]]).T
+        for row in Y:
+            ax.plot(x, row, color=col, lw=0.5, alpha=0.5)
+        ax.plot(x, Y.mean(0), "o-", color=col, lw=1.6, ms=3.5)
+    ax.set_title(PN("(c) Fire blight detection"), loc="left")
+    ax.set_xticks(x); ax.set_xlabel("Labelled images"); ax.set_ylabel("Test mAP@0.5"); ax.grid(alpha=0.25, lw=0.4)
+    fig.tight_layout()
+    save(fig, "result_al_combined")
 
 
 def al_detection(S):
@@ -382,7 +429,7 @@ def load(T):
         e = T["endpoints"][k]
         axes[0].plot([1, 4, 16], [e[f"concurrency_{c}"]["latency_ms_p50"] for c in (1, 4, 16)], "o-", color=col, lw=1.2, ms=3, label=lab)
         axes[1].plot([1, 4, 16], [e[f"concurrency_{c}"]["throughput_req_per_s"] for c in (1, 4, 16)], "o-", color=col, lw=1.2, ms=3)
-    for ax, yl, t in zip(axes, ("Median latency (ms)", "Throughput (requests/s)"), ("(a) Latency", "(b) Throughput")):
+    for ax, yl, t in zip(axes, ("Median latency (ms)", "Throughput (requests/s)"), (PN("(a) Latency"), PN("(b) Throughput"))):
         ax.set_xscale("log", base=2); ax.set_xticks([1, 4, 16]); ax.set_xticklabels(["1", "4", "16"]); ax.set_xlabel("Concurrent requests")
         ax.set_ylabel(yl); ax.set_title(t, loc="left"); ax.grid(alpha=0.25, lw=0.4)
     axes[0].set_yscale("log")
@@ -396,8 +443,10 @@ def main() -> int:
     workflow(); architecture(); fusion_scheme(); residual_lstm(); adaptation_cycle(); state_flow(); rgbd_geometry()
     print("ecopom sample:", ecopom_sample())
     splits(); detection_bars(S); class_ap(S); flower_bars(S)
-    diameter(L("results/fusion_20261123/ecopom_summary.json"))
+    run("result_diameter_scatter", diameter, L("results/fusion_20261123/ecopom_summary.json"))
     al_classification(); al_detection(S)
+    if FR:
+        run("result_al_combined", al_combined, S)
     adaptation_replay(L("results/service_20261125/replay_1.json")); load(L("results/service_20261125/loadtest.json"))
     return 0
 

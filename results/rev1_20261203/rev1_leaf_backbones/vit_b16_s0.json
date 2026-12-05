@@ -1,0 +1,36 @@
+{
+  "backbone": "vit_b16",
+  "timm_name": "vit_base_patch16_224.augreg2_in21k_ft_in1k",
+  "seed": 0,
+  "config": {
+    "epochs": 12,
+    "min_steps": 300,
+    "lr": 0.0001,
+    "wd": 0.05,
+    "batch": 32,
+    "smoothing": 0.1,
+    "size": 224,
+    "rounds": 2
+  },
+  "params": 85800963,
+  "train_images": 1782,
+  "train_seconds": 38.738465309143066,
+  "val": {
+    "macro_f1": 0.9902196293754288,
+    "accuracy": 0.9896373056994818,
+    "f1_by_class": {
+      "Apple___Apple_scab": 0.9787234042553191,
+      "Apple___Cedar_apple_rust": 1.0,
+      "Apple___healthy": 0.9919354838709677
+    }
+  },
+  "test": {
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "f1_by_class": {
+      "Apple___Apple_scab": 1.0,
+      "Apple___Cedar_apple_rust": 1.0,
+      "Apple___healthy": 1.0
+    }
+  }
+}

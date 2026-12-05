@@ -1,0 +1,36 @@
+{
+  "backbone": "efficientnetv2_s",
+  "timm_name": "tf_efficientnetv2_s.in21k_ft_in1k",
+  "seed": 0,
+  "config": {
+    "epochs": 12,
+    "min_steps": 300,
+    "lr": 0.0001,
+    "wd": 0.05,
+    "batch": 32,
+    "smoothing": 0.1,
+    "size": 224,
+    "rounds": 2
+  },
+  "params": 20181331,
+  "train_images": 1782,
+  "train_seconds": 38.08220720291138,
+  "val": {
+    "macro_f1": 0.9699960295707019,
+    "accuracy": 0.9766839378238342,
+    "f1_by_class": {
+      "Apple___Apple_scab": 0.9578947368421052,
+      "Apple___Cedar_apple_rust": 0.9662921348314607,
+      "Apple___healthy": 0.9858012170385395
+    }
+  },
+  "test": {
+    "macro_f1": 0.9679279490148734,
+    "accuracy": 0.9738219895287958,
+    "f1_by_class": {
+      "Apple___Apple_scab": 0.9583333333333334,
+      "Apple___Cedar_apple_rust": 0.963855421686747,
+      "Apple___healthy": 0.9815950920245399
+    }
+  }
+}

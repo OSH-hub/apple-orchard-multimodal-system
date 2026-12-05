@@ -1,0 +1,30 @@
+{
+ "note": "comparison model, protocol 4-6; confidence threshold fixed from validation; test evaluated once",
+ "dataset": "optima",
+ "model": "rtdetr",
+ "seed": 2,
+ "weights": "runs/optima_rtdetr_s2/weights/best.pt",
+ "val": {
+  "map50": 0.428,
+  "operating_conf_max_f1": 0.689,
+  "precision": 0.657,
+  "recall": 0.371,
+  "f1": 0.474
+ },
+ "test": {
+  "map50": 0.23,
+  "map50_ci95_group": [
+   0.136,
+   0.392
+  ],
+  "by_class": {
+   "apple_scab": 0.23
+  },
+  "operating_conf_fixed_from_val": 0.689,
+  "precision": 0.49,
+  "recall": 0.172,
+  "f1": 0.255,
+  "groups": 9,
+  "images": 82
+ }
+}

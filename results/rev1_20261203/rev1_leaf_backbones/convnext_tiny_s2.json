@@ -1,0 +1,36 @@
+{
+  "backbone": "convnext_tiny",
+  "timm_name": "convnext_tiny.fb_in22k_ft_in1k",
+  "seed": 2,
+  "config": {
+    "epochs": 12,
+    "min_steps": 300,
+    "lr": 0.0001,
+    "wd": 0.05,
+    "batch": 32,
+    "smoothing": 0.1,
+    "size": 224,
+    "rounds": 2
+  },
+  "params": 27822435,
+  "train_images": 1782,
+  "train_seconds": 34.9360830783844,
+  "val": {
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "f1_by_class": {
+      "Apple___Apple_scab": 1.0,
+      "Apple___Cedar_apple_rust": 1.0,
+      "Apple___healthy": 1.0
+    }
+  },
+  "test": {
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "f1_by_class": {
+      "Apple___Apple_scab": 1.0,
+      "Apple___Cedar_apple_rust": 1.0,
+      "Apple___healthy": 1.0
+    }
+  }
+}

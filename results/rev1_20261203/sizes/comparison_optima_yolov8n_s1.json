@@ -1,0 +1,30 @@
+{
+ "note": "comparison model, protocol 4-6; confidence threshold fixed from validation; test evaluated once",
+ "dataset": "optima",
+ "model": "yolov8n",
+ "seed": 1,
+ "weights": "runs/optima_yolov8n_s1/weights/best.pt",
+ "val": {
+  "map50": 0.369,
+  "operating_conf_max_f1": 0.678,
+  "precision": 0.577,
+  "recall": 0.343,
+  "f1": 0.43
+ },
+ "test": {
+  "map50": 0.08,
+  "map50_ci95_group": [
+   0.05,
+   0.147
+  ],
+  "by_class": {
+   "apple_scab": 0.08
+  },
+  "operating_conf_fixed_from_val": 0.678,
+  "precision": 0.173,
+  "recall": 0.09,
+  "f1": 0.118,
+  "groups": 9,
+  "images": 82
+ }
+}

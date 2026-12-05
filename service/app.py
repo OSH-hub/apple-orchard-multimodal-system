@@ -75,6 +75,7 @@ def parse_time(value, name):
 
 
 class Registry:
+
     def __init__(self, device):
         self.device = device
         self.lock = threading.Lock()
@@ -317,7 +318,7 @@ class Service:
         x = np.asarray(img.resize((m["size"], m["size"]), 2), dtype=np.float32) / 255.0
         x = torch.from_numpy(((x - np.array(m["mean"], dtype=np.float32)) / np.array(m["std"], dtype=np.float32)).transpose(2, 0, 1))[None]
         dev = self.reg.torch_device()
-        with self.reg.lock, torch.no_grad(), torch.autocast(dev.type):
+        with self.reg.lock, torch.no_grad(), torch.autocast(dev.type, enabled=dev.type == "cuda"):
             return torch.softmax(self.reg.leaf(version)(x.to(dev)).float(), 1).cpu().numpy()[0].astype(np.float64)
 
     def grade_probs(self, version, img, sensors):
@@ -325,7 +326,7 @@ class Service:
         m = self.reg.meta[version]
         g = self.reg.grade(version)
         dev = self.reg.torch_device()
-        with self.reg.lock, torch.no_grad(), torch.autocast(dev.type):
+        with self.reg.lock, torch.no_grad(), torch.autocast(dev.type, enabled=dev.type == "cuda"):
             e = g["net"](g["tf"](img)[None].to(dev)).float().cpu().numpy()[0].astype(np.float64)
         w = g["w"]
         x = ((e - w["sc_mean"]) / w["sc_scale"] - w["pca_mean"]) @ w["pca_components"].T

@@ -1,0 +1,172 @@
+{
+  "base": "http://127.0.0.1:8790",
+  "gpu_state_before": "none (CPU only, 4 cores, 4 threads)",
+  "levels": [
+    1
+  ],
+  "health": {
+    "status": "ok",
+    "started": "2026-12-05T14:13:42",
+    "selftest": {
+      "sensor_v1": {
+        "cases": 15,
+        "max_abs_diff": 3.3129628747019524e-06,
+        "pass": true
+      },
+      "size_v1": {
+        "cases": 5,
+        "max_abs_diff": 0.0,
+        "pass": true
+      },
+      "leaf_al_r0": {
+        "cases": 12,
+        "max_abs_diff": 0.007142156362533569,
+        "pass": true
+      },
+      "leaf_al_r2": {
+        "cases": 12,
+        "max_abs_diff": 0.004228532314300537,
+        "pass": true
+      },
+      "grade_v1": {
+        "cases": 12,
+        "max_abs_diff": 0.002018984494375542,
+        "pass": true
+      }
+    },
+    "active": {
+      "scab": "detect_scab_ens5",
+      "fireblight": "detect_fireblight_v2",
+      "leaf": "leaf_al_r2",
+      "grade": "grade_v1",
+      "sensor": "sensor_v1",
+      "size": "size_v1"
+    }
+  },
+  "endpoints": {
+    "detect_scab_ensemble": {
+      "model_version": "detect_scab_ens5",
+      "concurrency_1": {
+        "requests": 20,
+        "succeeded": 20,
+        "success_rate": 1.0,
+        "latency_ms_p50": 8952.5,
+        "latency_ms_p95": 9874.4,
+        "latency_ms_max": 10346.5,
+        "throughput_req_per_s": 0.11,
+        "mean_request_kb": 4441.8,
+        "failures": []
+      }
+    },
+    "detect_scab_single": {
+      "model_version": "detect_scab_v2",
+      "concurrency_1": {
+        "requests": 20,
+        "succeeded": 20,
+        "success_rate": 1.0,
+        "latency_ms_p50": 953.3,
+        "latency_ms_p95": 1129.1,
+        "latency_ms_max": 1382.2,
+        "throughput_req_per_s": 1.01,
+        "mean_request_kb": 4441.8,
+        "failures": []
+      }
+    },
+    "detect_fireblight_2class": {
+      "model_version": "detect_fireblight_v2",
+      "concurrency_1": {
+        "requests": 20,
+        "succeeded": 20,
+        "success_rate": 1.0,
+        "latency_ms_p50": 1297.8,
+        "latency_ms_p95": 1533.5,
+        "latency_ms_max": 1582.7,
+        "throughput_req_per_s": 0.77,
+        "mean_request_kb": 244.8,
+        "failures": []
+      }
+    },
+    "leaf": {
+      "model_version": "leaf_al_r2",
+      "concurrency_1": {
+        "requests": 20,
+        "succeeded": 20,
+        "success_rate": 1.0,
+        "latency_ms_p50": 109.5,
+        "latency_ms_p95": 118.4,
+        "latency_ms_max": 152.3,
+        "throughput_req_per_s": 9.67,
+        "mean_request_kb": 17.1,
+        "failures": []
+      }
+    },
+    "grade": {
+      "model_version": "grade_v1",
+      "concurrency_1": {
+        "requests": 20,
+        "succeeded": 20,
+        "success_rate": 1.0,
+        "latency_ms_p50": 95.5,
+        "latency_ms_p95": 115.5,
+        "latency_ms_max": 132.2,
+        "throughput_req_per_s": 10.18,
+        "mean_request_kb": 72.5,
+        "failures": []
+      }
+    },
+    "sensor": {
+      "model_version": "sensor_v1",
+      "concurrency_1": {
+        "requests": 20,
+        "succeeded": 20,
+        "success_rate": 1.0,
+        "latency_ms_p50": 17.7,
+        "latency_ms_p95": 32.4,
+        "latency_ms_max": 32.6,
+        "throughput_req_per_s": 45.25,
+        "mean_request_kb": 7.6,
+        "failures": []
+      }
+    },
+    "size": {
+      "model_version": "size_v1",
+      "concurrency_1": {
+        "requests": 20,
+        "succeeded": 20,
+        "success_rate": 1.0,
+        "latency_ms_p50": 31.7,
+        "latency_ms_p95": 33.0,
+        "latency_ms_max": 33.0,
+        "throughput_req_per_s": 33.06,
+        "mean_request_kb": 0.2,
+        "failures": []
+      }
+    }
+  },
+  "mixed": {
+    "concurrency": 1,
+    "composition": {
+      "detect_scab_ensemble": 4,
+      "detect_fireblight_2class": 4,
+      "leaf": 4,
+      "grade": 4,
+      "sensor": 4,
+      "size": 4
+    },
+    "requests": 24,
+    "succeeded": 24,
+    "success_rate": 1.0,
+    "latency_ms_p50": 85.0,
+    "latency_ms_p95": 6552.4,
+    "latency_ms_max": 6581.8,
+    "throughput_req_per_s": 0.78,
+    "mean_request_kb": 784.9,
+    "failures": []
+  },
+  "total_requests": 164,
+  "pass": true,
+  "summary_after": {
+    "total": 178,
+    "ok_rate": 1.0
+  }
+}

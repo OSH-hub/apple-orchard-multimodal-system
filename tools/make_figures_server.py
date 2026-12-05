@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -16,11 +17,29 @@ from PIL import Image, ImageOps
 
 ROOT = Path.home() / "apple_p3"
 OUT = ROOT / "figures"
+FR = os.environ.get("P3_FIG_STYLE") == "frontiers"
+SHIFTS = {"data_leaf_grade_samples": 2, "result_detection_examples": 2, "result_flower_series": 2, "result_diameter_scatter": 5,
+          "result_al_combined": 1}
+SHIFT = 0
+PN = lambda s: s[0] + chr(ord(s[1].upper()) + SHIFT) + s[2:] if FR else s
+
+
+def run(name, f, *a):
+    global SHIFT
+    SHIFT = SHIFTS.get(name, 0) if FR else 0
+    try:
+        return f(*a)
+    finally:
+        SHIFT = 0
+if FR:
+    OUT = ROOT / "figures_frontiers"
 sys.path.insert(0, str(ROOT / "service"))
 import replay as R
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 8.5, "savefig.dpi": 300, "savefig.bbox": "tight",
                      "savefig.pad_inches": 0.03})
+if FR:
+    plt.rcParams["savefig.dpi"] = 400
 CLS4 = {0: ("Flower", "#ffd23f"), 1: ("Shoot", "#ff5d5d"), 2: ("Maybe", "#b388ff"), 3: ("Leaf", "#4cc9f0")}
 CLS2 = {"FLOWER": ("Flower", "#ffd23f"), "SYMPTOM": ("Symptom", "#ff5d5d")}
 
@@ -89,8 +108,8 @@ def fig_detection_data():
         square(ax, img)
         for c, x, y, w, h in gt_boxes(ROOT / "yolo" / "erwiam_within" / "labels" / "train" / (p.stem + ".txt"), *img.size):
             box(ax, x, y, w, h, CLS4[c][1], lw=1.1)
-    axes[0][0].set_title("(a) OPTIMA: apple scab lesions", loc="left", pad=3)
-    axes[1][0].set_title("(b) ERWIAM: fire blight symptoms", loc="left", pad=3)
+    axes[0][0].set_title(PN("(a) OPTIMA: apple scab lesions"), loc="left", pad=3)
+    axes[1][0].set_title(PN("(b) ERWIAM: fire blight symptoms"), loc="left", pad=3)
     handles = [plt.Line2D([], [], color=c, lw=2, label=n) for n, c in CLS4.values()]
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.02))
     fig.savefig(OUT / "data_detection_samples.png")
@@ -118,8 +137,8 @@ def fig_leaf_grade_data():
         for r in (mine[0], mine[len(mine) // 2]):
             show(axes[1][k], load(r["file"]).resize((256, 256)), f"Grade {g}, {float(r['nir']):.1f} °Bx")
             k += 1
-    fig.text(0.125, 0.93, "(a) PlantVillage apple leaves", fontsize=8.5)
-    fig.text(0.125, 0.475, "(b) AI Hub Jangsu fruit crops with NIR sugar grade", fontsize=8.5)
+    fig.text(0.125, 0.93, PN("(a) PlantVillage apple leaves"), fontsize=8.5)
+    fig.text(0.125, 0.475, PN("(b) AI Hub Jangsu fruit crops with NIR sugar grade"), fontsize=8.5)
     fig.subplots_adjust(wspace=0.04, hspace=0.42, top=0.86)
     plt.rcParams["axes.titlesize"] = 8.5
     fig.savefig(OUT / "data_leaf_grade_samples.png")
@@ -169,8 +188,8 @@ def fig_detection_output(c):
                     x1, y1, x2, y2 = b["xyxy"]
                     col = CLS2.get(b["class"], ("", "#ff5d5d"))[1]
                     box(ax, x1, y1, x2 - x1, y2 - y1, col, lw=1.1)
-    axes[0][0].set_title("(a) Apple scab, five-model fusion", loc="left", pad=3)
-    axes[1][0].set_title("(b) Fire blight, two-class model", loc="left", pad=3)
+    axes[0][0].set_title(PN("(a) Apple scab, five-model fusion"), loc="left", pad=3)
+    axes[1][0].set_title(PN("(b) Fire blight, two-class model"), loc="left", pad=3)
     handles = [plt.Line2D([], [], color="#888888", lw=1.2, ls="--", label="Ground truth"),
                plt.Line2D([], [], color="#ff5d5d", lw=2, label="Predicted lesion / symptom"),
                plt.Line2D([], [], color="#ffd23f", lw=2, label="Predicted flower")]
@@ -191,8 +210,8 @@ def fig_flower_series(c, weather, flower):
                     series[task].append((datetime.fromisoformat(r["valid_until"]), r["prediction"]))
         t += timedelta(hours=1)
     ft = sorted(x for x in flower if datetime(2019, 5, 24, 12) <= x <= datetime(2019, 5, 30, 23))
-    fig, axes = plt.subplots(3, 1, figsize=(7.16, 4.0), sharex=True)
-    lab = {"nowcast": "(a) Nowcast", "fc1h": "(b) 1-h forecast", "fc3h": "(c) 3-h forecast"}
+    fig, axes = plt.subplots(3, 1, figsize=(7.16, 3.4 if FR else 4.0), sharex=True)
+    lab = {"nowcast": PN("(a) Nowcast"), "fc1h": PN("(b) 1-h forecast"), "fc3h": PN("(c) 3-h forecast")}
     err = {}
     for ax, (task, pts) in zip(axes, series.items()):
         ax.plot(ft, [flower[x] for x in ft], color="#444444", lw=0.8, label="Measured")
@@ -200,10 +219,14 @@ def fig_flower_series(c, weather, flower):
         e = [abs(v - flower[x]) for x, v in pts if x in flower]
         err[task] = (float(np.mean(e)), len(e))
         ax.set_ylabel("°C"); ax.grid(alpha=0.25, lw=0.4)
-        ax.text(0.01, 0.9, f"{lab[task]}  (MAE {np.mean(e):.2f} °C, n = {len(e)})", transform=ax.transAxes, va="top", fontsize=8)
+        note = f"{lab[task]}  (MAE {np.mean(e):.2f} °C, n = {len(e)})"
+        if FR:
+            ax.set_title(note, loc="left", fontsize=8, pad=2)
+        else:
+            ax.text(0.01, 0.9, note, transform=ax.transAxes, va="top", fontsize=8)
     axes[0].legend(frameon=False, ncol=2, loc="lower right", bbox_to_anchor=(1, 1.0))
     fig.autofmt_xdate(rotation=0, ha="center")
-    fig.subplots_adjust(hspace=0.1)
+    fig.subplots_adjust(hspace=0.38 if FR else 0.1)
     fig.savefig(OUT / "result_flower_series.png")
     plt.close(fig)
     return err
@@ -217,9 +240,10 @@ def main() -> int:
     c = R.Client(a.base)
     weather, flower = R.load_sensor()
     fig_detection_data()
-    fig_leaf_grade_data()
+    run("data_leaf_grade_samples", fig_leaf_grade_data)
     fig_sensor_data(weather, flower)
-    info = {"detection_models": fig_detection_output(c), "flower_series_validation_mae": fig_flower_series(c, weather, flower)}
+    info = {"detection_models": run("result_detection_examples", fig_detection_output, c),
+            "flower_series_validation_mae": run("result_flower_series", fig_flower_series, c, weather, flower)}
     (OUT / "server_figures_info.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
     print(json.dumps(info, indent=1))
     return 0

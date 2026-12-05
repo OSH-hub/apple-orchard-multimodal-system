@@ -13,8 +13,8 @@ from sklearn.linear_model import Ridge
 
 ROOT = Path.home() / "apple_p3"
 sys.path.insert(0, str(ROOT / "training"))
-import train_lstm_flower as base  # noqa: E402
-import train_lstm_flower_variants as var  # noqa: E402
+import train_lstm_flower as base
+import train_lstm_flower_variants as var
 
 OUT = ROOT / "service_models"
 

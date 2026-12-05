@@ -9,12 +9,12 @@ declare -A CONF=(
   [i1600]='{"imgsz": 1600, "batch": 4}'
   [augx]="{\"weights\": \"yolov8x.pt\", \"batch\": 4, $AUG}"
 )
-job() {  # job <gpu> <dataset> <seed> <tag>
+job() {
   local gpu=$1 ds=$2 seed=$3 tag=$4
   [ -f ../runs/${ds}_${tag}_s${seed}/val_summary.json ] && return
   $PY ../training/train_yolo.py $ds $gpu $seed $tag "${CONF[$tag]}" > ../logs/${ds}_${tag}_s${seed}.log 2>&1
 }
-small() {  # OPTIMA와 ERWIAM 주 분할의 한 시드 전체
+small() {
   local gpu=$1 seed=$2
   for t in baseline aug x i1600 augx; do job $gpu optima $seed $t; done
   for t in baseline aug x i1600; do job $gpu erwiam_primary $seed $t; done

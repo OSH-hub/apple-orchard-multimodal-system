@@ -1,0 +1,60 @@
+{
+  "tree_excluded_2fold": {
+    "learned_fusion-geo_fusion": {
+      "mae_diff_mm": -0.19555168702635717,
+      "ci95": [
+        -0.3420085434304369,
+        -0.050638863252891436
+      ],
+      "fruits_a_better": 18,
+      "fruits": 24
+    },
+    "learned_fusion-rgb_dist": {
+      "mae_diff_mm": -1.769717534922917,
+      "ci95": [
+        -2.472045257861116,
+        -1.2206183332984124
+      ],
+      "fruits_a_better": 22,
+      "fruits": 24
+    },
+    "geo_fusion-rgb_dist": {
+      "mae_diff_mm": -1.5741658478965599,
+      "ci95": [
+        -2.2883269240735005,
+        -1.0152561580477366
+      ],
+      "fruits_a_better": 22,
+      "fruits": 24
+    }
+  },
+  "temporal_forward": {
+    "learned_fusion-geo_fusion": {
+      "mae_diff_mm": -0.4813266485383867,
+      "ci95": [
+        -0.7101825512869288,
+        -0.25168514865875374
+      ],
+      "fruits_a_better": 20,
+      "fruits": 24
+    },
+    "learned_fusion-rgb_dist": {
+      "mae_diff_mm": -3.4627474707220705,
+      "ci95": [
+        -4.33866990976946,
+        -2.585026021329582
+      ],
+      "fruits_a_better": 23,
+      "fruits": 24
+    },
+    "geo_fusion-rgb_dist": {
+      "mae_diff_mm": -2.9814208221836838,
+      "ci95": [
+        -3.767593023289792,
+        -2.161351129014713
+      ],
+      "fruits_a_better": 21,
+      "fruits": 24
+    }
+  }
+}

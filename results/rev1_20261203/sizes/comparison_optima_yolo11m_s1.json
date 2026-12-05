@@ -1,0 +1,30 @@
+{
+ "note": "comparison model, protocol 4-6; confidence threshold fixed from validation; test evaluated once",
+ "dataset": "optima",
+ "model": "yolo11m",
+ "seed": 1,
+ "weights": "runs/optima_yolo11m_s1/weights/best.pt",
+ "val": {
+  "map50": 0.463,
+  "operating_conf_max_f1": 0.061,
+  "precision": 0.559,
+  "recall": 0.486,
+  "f1": 0.52
+ },
+ "test": {
+  "map50": 0.264,
+  "map50_ci95_group": [
+   0.115,
+   0.385
+  ],
+  "by_class": {
+   "apple_scab": 0.264
+  },
+  "operating_conf_fixed_from_val": 0.061,
+  "precision": 0.399,
+  "recall": 0.407,
+  "f1": 0.403,
+  "groups": 9,
+  "images": 82
+ }
+}
